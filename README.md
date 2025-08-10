@@ -57,7 +57,7 @@ src/
 1. Clone the repository:
 
 ```bash
-git clone <repository-url>
+git clone https://gitlab.com/dias-jaqsylyq/ktlian-wears.git
 cd ktlian-wears
 ```
 
@@ -136,16 +136,17 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_stripe_key
 
 ## 🚀 Deployment
 
-### Vercel (Recommended)
+### GitLab Pages (Recommended)
 
-1. Push your code to GitHub
-2. Connect your repository to Vercel
-3. Deploy automatically
+1. Push your code to GitLab
+2. Set up GitLab CI/CD pipeline
+3. Deploy to GitLab Pages
 
 ### Other Platforms
 
 The app can be deployed to any platform that supports Next.js:
 
+- Vercel
 - Netlify
 - AWS Amplify
 - DigitalOcean App Platform
@@ -156,7 +157,7 @@ The app can be deployed to any platform that supports Next.js:
 2. Create a feature branch
 3. Make your changes
 4. Add tests if applicable
-5. Submit a pull request
+5. Submit a merge request
 
 ## 📄 License
 
