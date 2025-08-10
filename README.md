@@ -1,36 +1,167 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ktlian Wears - E-commerce Platform
 
-## Getting Started
+A modern e-commerce website built with Next.js 15, TypeScript, and Tailwind CSS.
 
-First, run the development server:
+## 🚀 Features
+
+- **Modern Design**: Clean, responsive design with Tailwind CSS
+- **Product Catalog**: Browse products with filtering and search
+- **Shopping Cart**: Persistent cart with localStorage
+- **User Authentication**: Account management and order history
+- **Responsive Layout**: Mobile-first design approach
+- **TypeScript**: Full type safety throughout the application
+
+## 📁 Project Structure
+
+```
+src/
+├── app/                    # Next.js App Router
+│   ├── layout.tsx         # Root layout with header/footer
+│   ├── page.tsx           # Homepage
+│   └── globals.css        # Global styles
+├── components/            # Reusable components
+│   ├── layout/           # Layout components
+│   │   ├── Header.tsx    # Navigation header
+│   │   └── Footer.tsx    # Site footer
+│   ├── product/          # Product-related components
+│   │   └── ProductCard.tsx # Product display card
+│   └── ui/               # UI components
+│       ├── HeroSection.tsx      # Homepage hero
+│       └── FeaturedProducts.tsx # Featured products grid
+├── hooks/                # Custom React hooks
+│   └── useCart.ts        # Cart management hook
+├── types/                # TypeScript type definitions
+│   └── index.ts          # Main type definitions
+└── utils/                # Utility functions
+    └── format.ts         # Formatting utilities
+```
+
+## 🛠️ Tech Stack
+
+- **Framework**: Next.js 15 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **State Management**: React hooks + localStorage
+- **Icons**: Heroicons (SVG)
+- **Fonts**: Geist Sans & Geist Mono
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- npm or yarn
+
+### Installation
+
+1. Clone the repository:
+
+```bash
+git clone <repository-url>
+cd ktlian-wears
+```
+
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+3. Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📦 Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
 
-## Learn More
+## 🎨 Component Architecture
 
-To learn more about Next.js, take a look at the following resources:
+### Layout Components
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Header**: Navigation bar with logo, menu, search, and cart
+- **Footer**: Site footer with links and company information
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Product Components
 
-## Deploy on Vercel
+- **ProductCard**: Individual product display with image, price, and add to cart
+- **FeaturedProducts**: Grid layout for displaying product collections
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### UI Components
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **HeroSection**: Homepage banner with call-to-action
+- **FeaturedProducts**: Product showcase section
+
+## 🔧 Customization
+
+### Styling
+
+The project uses Tailwind CSS for styling. You can customize the design by:
+
+- Modifying the `tailwind.config.js` file
+- Updating component classes
+- Adding custom CSS in `globals.css`
+
+### Data
+
+Currently using mock data. To integrate with a real backend:
+
+1. Replace mock data in components with API calls
+2. Set up API routes in `src/app/api/`
+3. Update types to match your data structure
+
+## 📱 Responsive Design
+
+The application is built with a mobile-first approach:
+
+- Mobile: Single column layouts
+- Tablet: Two-column grids
+- Desktop: Multi-column layouts with enhanced navigation
+
+## 🔒 Environment Variables
+
+Create a `.env.local` file for environment variables:
+
+```env
+NEXT_PUBLIC_API_URL=your_api_url
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_stripe_key
+```
+
+## 🚀 Deployment
+
+### Vercel (Recommended)
+
+1. Push your code to GitHub
+2. Connect your repository to Vercel
+3. Deploy automatically
+
+### Other Platforms
+
+The app can be deployed to any platform that supports Next.js:
+
+- Netlify
+- AWS Amplify
+- DigitalOcean App Platform
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+## 🆘 Support
+
+For support, email support@ktlianwears.com or create an issue in the repository.
