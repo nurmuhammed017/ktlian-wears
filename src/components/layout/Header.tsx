@@ -1,10 +1,156 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
+
+// Product data for search functionality
+const allProducts = [
+  {
+    id: '1',
+    name: 'Abi Said Yes Oversized T-Shirt',
+    price: 24.99,
+    image: '/assets/1.png', // White t-shirt with "abi yes" in blue text
+    category: 'T-Shirts',
+    slug: 'abi-said-yes-oversized-tshirt',
+    hasStickerBonus: true,
+    isSoldOut: true
+  },
+  {
+    id: '2',
+    name: 'Abla Said Yes Oversized T-Shirt',
+    price: 24.99,
+    image: '/assets/2.png', // White t-shirt with "abla said" in red text
+    category: 'T-Shirts',
+    slug: 'abla-said-yes-oversized-tshirt',
+    hasStickerBonus: true,
+    isSoldOut: true
+  },
+  {
+    id: '3',
+    name: 'BIL Oversized T-Shirt',
+    price: 24.99,
+    image: '/assets/3.png', // White t-shirt with ".bil." in black text
+    category: 'T-Shirts',
+    slug: 'bil-oversized-tshirt',
+    hasStickerBonus: true,
+    isSoldOut: true
+  },
+  {
+    id: '4',
+    name: 'bilest.92 Oversized T-Shirt',
+    price: 24.99,
+    image: '/assets/4.png', // Black t-shirt with "BILIM INNOVATION EST. 1992" logo
+    category: 'T-Shirts',
+    slug: 'bilest-92-oversized-tshirt',
+    hasStickerBonus: true,
+    isSoldOut: true
+  },
+  {
+    id: '5',
+    name: 'Bilim Oversized T-Shirt',
+    price: 24.99,
+    image: '/assets/1.png', // White t-shirt with "BILIM" in blue text
+    category: 'T-Shirts',
+    slug: 'bilim-oversized-tshirt',
+    hasStickerBonus: true,
+    isSoldOut: true
+  },
+  {
+    id: '6',
+    name: 'Born Ktlian Oversized T-Shirt',
+    price: 24.99,
+    image: '/assets/2.png', // White t-shirt with "KTLIAN" in black text
+    category: 'T-Shirts',
+    slug: 'born-ktlian-oversized-tshirt',
+    hasStickerBonus: true,
+    isSoldOut: true
+  },
+  {
+    id: '7',
+    name: 'Green BILIM T-shirt',
+    price: 24.99,
+    image: '/assets/3.png', // Dark green t-shirt with "BILIM" in yellow text
+    category: 'T-Shirts',
+    slug: 'green-bilim-tshirt',
+    hasStickerBonus: true,
+    isSoldOut: true
+  },
+  {
+    id: '8',
+    name: 'Key To Life Oversized T-Shirt',
+    price: 24.99,
+    image: '/assets/4.png', // White t-shirt with "KEY TO LIFE" in black text
+    category: 'T-Shirts',
+    slug: 'key-to-life-oversized-tshirt',
+    hasStickerBonus: true,
+    isSoldOut: true
+  }
+];
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  // Close search when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowSearch(false);
+        setSearchValue("");
+        setSearchResults([]);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Search functionality
+  const handleSearch = (query: string) => {
+    setSearchValue(query);
+    
+    if (query.trim().length === 0) {
+      setSearchResults([]);
+      return;
+    }
+
+    setIsSearching(true);
+    
+    // Simulate search delay for better UX
+    setTimeout(() => {
+      const results = allProducts.filter(product => {
+        const searchTerm = query.toLowerCase();
+        const productName = product.name.toLowerCase();
+        const productCategory = product.category.toLowerCase();
+        
+        // Check if search term matches product name or category
+        return productName.includes(searchTerm) || productCategory.includes(searchTerm);
+      });
+      
+      setSearchResults(results);
+      setIsSearching(false);
+    }, 300);
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchValue.trim()) {
+      // Redirect to products page with search query
+      window.location.href = `/products?search=${encodeURIComponent(searchValue)}`;
+    }
+  };
+
+  const handleProductClick = (slug: string) => {
+    setShowSearch(false);
+    setSearchValue("");
+    setSearchResults([]);
+    window.location.href = `/products/${slug}`;
+  };
 
   return (
     <header className="bg-white shadow-md sticky top-0 z-50">
@@ -23,9 +169,6 @@ export default function Header() {
             <Link href="/products" className="text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">
               Products
             </Link>
-            <Link href="/collections" className="text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">
-              Collections
-            </Link>
             <Link href="/about" className="text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">
               About
             </Link>
@@ -37,11 +180,106 @@ export default function Header() {
           {/* Right side icons */}
           <div className="flex items-center space-x-4">
             {/* Search */}
-            <button className="p-2 text-gray-700 hover:text-gray-900">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </button>
+            <div className="relative" ref={searchRef}>
+              <button
+                className="p-2 text-gray-700 hover:text-gray-900 focus:outline-none"
+                onClick={() => setShowSearch((v) => !v)}
+                aria-label="Search"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </button>
+              
+              {showSearch && (
+                <div className="absolute right-0 mt-2 w-80 bg-white border border-gray-200 rounded-lg shadow-xl z-50">
+                  {/* Search Input */}
+                  <form onSubmit={handleSearchSubmit} className="p-3 border-b border-gray-100">
+                    <div className="flex">
+                      <input
+                        type="text"
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-l-md outline-none text-gray-900 focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                        placeholder="Search products..."
+                        value={searchValue}
+                        onChange={(e) => handleSearch(e.target.value)}
+                        autoFocus
+                      />
+                      <button
+                        type="submit"
+                        className="px-4 py-2 bg-purple-600 text-white rounded-r-md hover:bg-purple-700 transition-colors"
+                      >
+                        Search
+                      </button>
+                    </div>
+                  </form>
+
+                  {/* Search Results */}
+                  <div className="max-h-96 overflow-y-auto">
+                    {searchValue.trim() && (
+                      <div className="px-3 py-2 text-sm text-gray-500 border-b border-gray-100">
+                        {isSearching ? (
+                          <div className="flex items-center space-x-2">
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600"></div>
+                            <span>Searching...</span>
+                          </div>
+                        ) : (
+                          <span>
+                            {searchResults.length > 0 
+                              ? `Found ${searchResults.length} result${searchResults.length === 1 ? '' : 's'} for "${searchValue}"`
+                              : `No results found for "${searchValue}"`
+                            }
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Results List */}
+                    {searchResults.length > 0 && (
+                      <div className="p-2">
+                        {searchResults.map((product) => (
+                          <div
+                            key={product.id}
+                            onClick={() => handleProductClick(product.slug)}
+                            className="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-md cursor-pointer transition-colors"
+                          >
+                            <div className="relative w-12 h-12 flex-shrink-0">
+                              <Image
+                                src={product.image}
+                                alt={product.name}
+                                fill
+                                className="object-cover rounded-md"
+                              />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-gray-900 truncate">{product.name}</p>
+                              <p className="text-xs text-gray-500">{product.category}</p>
+                              <p className="text-sm font-semibold text-purple-600">
+                                ${product.price}
+                                {product.originalPrice && (
+                                  <span className="text-xs text-gray-400 line-through ml-2">${product.originalPrice}</span>
+                                )}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* View All Results */}
+                    {searchResults.length > 0 && (
+                      <div className="p-3 border-t border-gray-100">
+                        <button
+                          onClick={handleSearchSubmit}
+                          className="w-full text-center text-sm text-purple-600 hover:text-purple-700 font-medium py-2 hover:bg-purple-50 rounded-md transition-colors"
+                        >
+                          View all results for "{searchValue}"
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* User Account */}
             <Link href="/account" className="p-2 text-gray-700 hover:text-gray-900">
@@ -50,14 +288,14 @@ export default function Header() {
               </svg>
             </Link>
 
-            {/* Cart */}
-            <Link href="/cart" className="p-2 text-gray-700 hover:text-gray-900 relative">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01" />
+            {/* Cart - perfect professional design */}
+            <Link href="/cart" className="relative flex items-center p-2 text-gray-700 hover:text-gray-900 group">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <path d="M9 22a1 1 0 100-2 1 1 0 000 2z" fill="currentColor"/>
+                <path d="M20 22a1 1 0 100-2 1 1 0 000 2z" fill="currentColor"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                0
-              </span>
+              <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center border-2 border-white shadow-lg group-hover:scale-110 transition-transform">0</span>
             </Link>
 
             {/* Mobile menu button */}
@@ -81,9 +319,6 @@ export default function Header() {
               </Link>
               <Link href="/products" className="block px-3 py-2 text-gray-700 hover:text-gray-900 text-sm font-medium">
                 Products
-              </Link>
-              <Link href="/collections" className="block px-3 py-2 text-gray-700 hover:text-gray-900 text-sm font-medium">
-                Collections
               </Link>
               <Link href="/about" className="block px-3 py-2 text-gray-700 hover:text-gray-900 text-sm font-medium">
                 About

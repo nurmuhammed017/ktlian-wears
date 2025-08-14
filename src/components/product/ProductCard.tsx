@@ -8,25 +8,26 @@ interface ProductCardProps {
   id: string;
   name: string;
   price: number;
-  originalPrice?: number;
   image: string;
   category: string;
   slug: string;
+  hasStickerBonus?: boolean;
+  isSoldOut?: boolean;
 }
 
-export default function ProductCard({ name, price, originalPrice, image, category, slug }: ProductCardProps) {
+export default function ProductCard({ name, price, image, category, slug, hasStickerBonus, isSoldOut }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleAddToCart = async () => {
+    if (isSoldOut) return;
+    
     setIsLoading(true);
     // TODO: Implement add to cart functionality
     setTimeout(() => {
       setIsLoading(false);
     }, 1000);
   };
-
-  const discountPercentage = originalPrice ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0;
 
   return (
     <div 
@@ -64,10 +65,17 @@ export default function ProductCard({ name, price, originalPrice, image, categor
           </button>
         </div>
 
-        {/* Discount Badge */}
-        {discountPercentage > 0 && (
+        {/* Sold Out Badge */}
+        {isSoldOut && (
           <div className="absolute top-4 left-4 bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded">
-            -{discountPercentage}%
+            Sold out
+          </div>
+        )}
+
+        {/* Sticker Pack Bonus Badge */}
+        {hasStickerBonus && !isSoldOut && (
+          <div className="absolute bottom-4 left-4 bg-green-500 text-white text-xs font-semibold px-2 py-1 rounded">
+            🎁 FREE Stickers!
           </div>
         )}
       </div>
@@ -82,24 +90,38 @@ export default function ProductCard({ name, price, originalPrice, image, categor
         </Link>
         
         {/* Price */}
-        <div className="flex items-center space-x-2 mb-4">
+        <div className="flex items-center space-x-2 mb-3">
           <span className="text-xl font-bold text-gray-900">${price.toFixed(2)}</span>
-          {originalPrice && (
-            <span className="text-sm text-gray-500 line-through">${originalPrice.toFixed(2)}</span>
+          {price === 0 && (
+            <span className="text-sm text-green-600 font-medium">FREE</span>
           )}
         </div>
+
+        {/* Sticker Pack Bonus Info */}
+        {hasStickerBonus && !isSoldOut && (
+          <div className="mb-4 p-2 bg-green-50 border border-green-200 rounded-md">
+            <div className="flex items-center text-sm text-green-800">
+              <span className="mr-2">🎉</span>
+              <span className="font-medium">FREE Sticker Pack Included!</span>
+            </div>
+          </div>
+        )}
 
         {/* Add to Cart Button */}
         <button
           onClick={handleAddToCart}
-          disabled={isLoading}
+          disabled={isLoading || isSoldOut}
           className={`w-full py-2 px-4 rounded-md font-medium transition-colors ${
-            isLoading
+            isSoldOut
+              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              : isLoading
               ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
               : 'bg-gray-900 text-white hover:bg-gray-800'
           }`}
         >
-          {isLoading ? (
+          {isSoldOut ? (
+            'Sold Out'
+          ) : isLoading ? (
             <div className="flex items-center justify-center">
               <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>

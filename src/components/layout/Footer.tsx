@@ -9,7 +9,7 @@ export default function Footer() {
           <div className="col-span-1 md:col-span-2">
             <h3 className="text-2xl font-bold mb-4">Ktlian Wears</h3>
             <p className="text-gray-300 mb-4 max-w-md">
-              Discover the latest trends in fashion with our curated collection of stylish clothing and accessories.
+              Discover the latest trends in t-shirt fashion with our curated selection of premium t-shirts. Every purchase includes a FREE sticker pack!
             </p>
             <div className="flex space-x-4">
               <a href="#" className="text-gray-300 hover:text-white">
@@ -39,12 +39,7 @@ export default function Footer() {
             <ul className="space-y-2">
               <li>
                 <Link href="/products" className="text-gray-300 hover:text-white">
-                  All Products
-                </Link>
-              </li>
-              <li>
-                <Link href="/collections" className="text-gray-300 hover:text-white">
-                  Collections
+                  All T-Shirts
                 </Link>
               </li>
               <li>
@@ -56,6 +51,11 @@ export default function Footer() {
                 <Link href="/new-arrivals" className="text-gray-300 hover:text-white">
                   New Arrivals
                 </Link>
+              </li>
+              <li>
+                <div className="text-gray-300">
+                  🎁 Free Sticker Pack
+                </div>
               </li>
             </ul>
           </div>

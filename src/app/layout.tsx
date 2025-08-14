@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Ktlian Wears - Fashion & Style",
-  description: "Discover the latest trends in fashion with our curated collection of stylish clothing and accessories.",
+  description: "Discover the latest trends in fashion with our curated selection of stylish clothing and accessories.",
 };
 
 export default function RootLayout({
