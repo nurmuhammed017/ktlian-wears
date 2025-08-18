@@ -114,4 +114,38 @@ export interface Collection {
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: AdminRole;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type AdminRole = 'admin' | 'super_admin';
+
+export interface ProductFormData {
+  name: string;
+  description: string;
+  price: number;
+  originalPrice?: number;
+  images: string[];
+  category: string;
+  slug: string;
+  inStock: boolean;
+  variants?: ProductVariant[];
+  tags: string[];
+  rating?: number;
+  reviewCount?: number;
+}
+
+export interface AdminSession {
+  user: AdminUser;
+  token: string;
+  expiresAt: Date;
 } 
