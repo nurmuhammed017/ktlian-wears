@@ -116,19 +116,6 @@ export interface Collection {
   updatedAt: Date;
 }
 
-export interface AdminUser {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  role: AdminRole;
-  isActive: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export type AdminRole = 'admin' | 'super_admin';
-
 export interface ProductFormData {
   name: string;
   description: string;
@@ -142,10 +129,4 @@ export interface ProductFormData {
   tags: string[];
   rating?: number;
   reviewCount?: number;
-}
-
-export interface AdminSession {
-  user: AdminUser;
-  token: string;
-  expiresAt: Date;
 } 

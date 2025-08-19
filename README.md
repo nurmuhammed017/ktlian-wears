@@ -7,7 +7,7 @@ A modern e-commerce website built with Next.js 15, TypeScript, and Tailwind CSS.
 - **Modern Design**: Clean, responsive design with Tailwind CSS
 - **Product Catalog**: Browse products with filtering and search
 - **Shopping Cart**: Persistent cart with localStorage
-- **Admin Dashboard**: Complete product management system
+
 - **User Authentication**: Account management and order history
 - **Responsive Layout**: Mobile-first design approach
 - **TypeScript**: Full type safety throughout the application
@@ -61,24 +61,6 @@ src/
 git clone https://github.com/dias-jaqsylyq/ktlian-wears.git
 cd ktlian-wears
 ```
-
-### Admin Access
-
-To access the admin dashboard:
-
-1. Navigate to `/admin/login`
-2. Use the demo credentials:
-   - **Email**: `admin@ktlianwears.com`
-   - **Password**: `admin123`
-3. Or use super admin credentials:
-   - **Email**: `super@ktlianwears.com`
-   - **Password**: `admin123`
-
-**Admin Features:**
-- Add, edit, and delete products
-- Manage product inventory
-- View product analytics
-- Dashboard with key metrics
 
 2. Install dependencies:
 
