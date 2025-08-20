@@ -105,7 +105,7 @@ export function PaymentProvider({ children }: { children: React.ReactNode }) {
   };
 
   // Create payment intent
-  const createPaymentIntent = async (orderId: string, amount: number, currency: string = 'usd') => {
+  const createPaymentIntent = async (orderId: string, amount: number, /* currency: string = 'usd' */) => {
     try {
       dispatch({ type: 'SET_LOADING', payload: true });
       dispatch({ type: 'SET_ERROR', payload: null });

@@ -94,7 +94,7 @@ export default function RegisterPage() {
         showError('Registration failed', result.error || 'Please try again');
         setErrors({ general: result.error || 'Registration failed' });
       }
-    } catch (error) {
+    } catch{
       showError('Registration failed', 'An unexpected error occurred');
       setErrors({ general: 'An unexpected error occurred' });
     } finally {

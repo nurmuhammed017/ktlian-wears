@@ -1,14 +1,14 @@
 import { db } from './index';
 import { 
-  users, 
-  sessions, 
-  products, 
-  productVariants, 
-  addresses, 
-  paymentMethods, 
-  orders, 
-  orderItems, 
-  payments 
+  // users, 
+  // sessions, 
+  // products, 
+  // productVariants, 
+  // addresses, 
+  // paymentMethods, 
+  // orders, 
+  // orderItems, 
+  // payments 
 } from './schema';
 
 export async function runMigrations() {

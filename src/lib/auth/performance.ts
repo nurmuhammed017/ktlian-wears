@@ -56,10 +56,10 @@ export const performanceMonitor = new PerformanceMonitor();
 
 // Performance decorator for functions
 export function measurePerformance(operation: string) {
-  return function (target: any, propertyName: string, descriptor: PropertyDescriptor) {
+  return function (target: unknown, propertyName: string, descriptor: PropertyDescriptor) {
     const method = descriptor.value;
 
-    descriptor.value = async function (...args: any[]) {
+    descriptor.value = async function (...args: unknown[]) {
       const start = performance.now();
       let success = true;
       let error: string | undefined;
@@ -90,7 +90,7 @@ export function measurePerformance(operation: string) {
 }
 
 // Performance wrapper for async functions
-export function withPerformanceMonitoring<T extends any[], R>(
+export function withPerformanceMonitoring<T extends unknown[], R>(
   operation: string,
   fn: (...args: T) => Promise<R>
 ): (...args: T) => Promise<R> {
@@ -123,10 +123,10 @@ export function withPerformanceMonitoring<T extends any[], R>(
 
 // Performance monitoring for API routes
 export function monitorApiPerformance(operation: string) {
-  return function (target: any, propertyName: string, descriptor: PropertyDescriptor) {
+  return function (target: unknown, propertyName: string, descriptor: PropertyDescriptor) {
     const method = descriptor.value;
 
-    descriptor.value = async function (request: Request, ...args: any[]) {
+    descriptor.value = async function (request: Request, ...args: unknown[]) {
       const start = performance.now();
       let success = true;
       let error: string | undefined;
@@ -162,7 +162,7 @@ export function getPerformanceStats() {
   const recentMetrics = performanceMonitor.getRecentMetrics(5); // Last 5 minutes
 
   const operations = ['login', 'register', 'logout', 'profile_update', 'password_reset'];
-  const stats: any = {};
+  const stats: Record<string, unknown> = {};
 
   operations.forEach(operation => {
     const operationMetrics = performanceMonitor.getMetrics(operation);

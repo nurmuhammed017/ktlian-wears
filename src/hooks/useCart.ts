@@ -129,7 +129,7 @@ export function useCart() {
 // Helper functions
 function calculateTotal(items: CartItem[]): number {
   return items.reduce((total, item) => {
-    const price = item.variant?.price || item.product.price;
+    const price = item.variant?.price || Number(item.product.price);
     return total + (price * item.quantity);
   }, 0);
 }

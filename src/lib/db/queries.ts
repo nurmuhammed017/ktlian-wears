@@ -1,4 +1,4 @@
-import { eq, and, desc, asc, sql, count } from 'drizzle-orm';
+import { eq, and, desc, /* asc, */ sql, count } from 'drizzle-orm';
 import { db } from './index';
 import {
   users,
@@ -8,11 +8,11 @@ import {
   products,
   type Order,
   type NewOrder,
-  type OrderItem,
+  // type OrderItem,
   type NewOrderItem,
-  type CartItem,
+  // type CartItem,
   type NewCartItem,
-  type Product,
+  // type Product,
   type NewProduct,
 } from './schema';
 
@@ -381,6 +381,19 @@ export async function updateUser(userId: string, userData: Partial<{ firstName: 
     .update(users)
     .set({ 
       ...userData, 
+      updatedAt: new Date() 
+    })
+    .where(eq(users.id, userId))
+    .returning();
+  
+  return user;
+}
+
+export async function updateUserPassword(userId: string, password: string) {
+  const [user] = await db
+    .update(users)
+    .set({ 
+      password,
       updatedAt: new Date() 
     })
     .where(eq(users.id, userId))

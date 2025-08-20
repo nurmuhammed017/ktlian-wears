@@ -1,7 +1,7 @@
 import 'dotenv/config';
-import { hashPassword, verifyPassword, validatePasswordStrength } from './password';
-import { generateToken, verifyToken, isTokenExpired } from './jwt';
-import { validateEmail, validatePassword, getPasswordStrengthScore } from './validation';
+import { hashPassword, verifyPassword, validatePasswordStrength } from '../lib/auth/password';
+import { generateToken, verifyToken, isTokenExpired } from '../lib/auth/jwt';
+import { validateEmail, validatePassword, getPasswordStrengthScore } from '../lib/auth/validation';
 
 async function testAuthUtilities() {
   console.log('🧪 Testing Authentication Utilities...\n');

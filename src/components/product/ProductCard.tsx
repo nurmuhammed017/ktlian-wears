@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import AddToCartButton from '@/components/cart/AddToCartButton';
+// import AddToCartButton from '@/components/cart/AddToCartButton'; // Temporarily disabled
 
 interface ProductCardProps {
   id: string;
@@ -19,7 +19,8 @@ interface ProductCardProps {
 export default function ProductCard({ id, name, price, image, category, slug, hasStickerBonus, isSoldOut }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
 
-  // Convert to Product type for cart integration
+  // Convert to Product type for cart integration - Temporarily commented out
+  /*
   const product = {
     id,
     name,
@@ -40,6 +41,7 @@ export default function ProductCard({ id, name, price, image, category, slug, ha
       slug
     }
   };
+  */
 
   return (
     <div 
@@ -119,11 +121,19 @@ export default function ProductCard({ id, name, price, image, category, slug, ha
           </div>
         )}
 
-        {/* Add to Cart Button */}
+        {/* Add to Cart Button - Temporarily Disabled for Deployment */}
+        <button 
+          className="w-full py-3 px-6 rounded-md font-medium bg-gray-400 text-gray-600 cursor-not-allowed"
+          disabled
+        >
+          Coming Soon
+        </button>
+        {/* 
         <AddToCartButton 
           product={product}
           className="w-full"
         />
+        */}
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-import { validateEmail, validateName } from '@/lib/auth/validation';
+import { validateEmail /* , validateName */ } from '@/lib/auth/validation';
 
 export default function ProfilePage() {
   const { user, updateProfile, logout } = useAuth();
@@ -84,7 +84,7 @@ export default function ProfilePage() {
         showError('Update failed', result.error || 'Please try again');
         setErrors({ general: result.error || 'Update failed' });
       }
-    } catch (error) {
+    } catch{
       showError('Update failed', 'An unexpected error occurred');
       setErrors({ general: 'An unexpected error occurred' });
     } finally {

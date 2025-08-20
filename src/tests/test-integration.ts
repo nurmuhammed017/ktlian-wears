@@ -7,7 +7,7 @@ interface TestResult {
   status: 'PASS' | 'FAIL';
   duration: number;
   error?: string;
-  details?: any;
+  details?: unknown;
 }
 
 class IntegrationTester {
@@ -19,7 +19,7 @@ class IntegrationTester {
     lastName: 'Test'
   };
 
-  private async runTest(name: string, testFn: () => Promise<any>): Promise<void> {
+  private async runTest(name: string, testFn: () => Promise<unknown>): Promise<void> {
     const start = Date.now();
     try {
       const result = await testFn();

@@ -70,7 +70,7 @@ export default function CheckoutForm({ form, onSubmit, isLoading }: CheckoutForm
   };
 
   // Get fields to validate for each step
-  const getFieldsForStep = (stepIndex: number) => {
+  const getFieldsForStep = (stepIndex: number): (keyof CheckoutFormData)[] => {
     switch (stepIndex) {
       case 0: // Billing
         return [

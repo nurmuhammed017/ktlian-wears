@@ -95,7 +95,7 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [searchValue, setSearchValue] = useState("");
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchResults, setSearchResults] = useState<Array<Record<string, unknown>>>([]);
   const [isSearching, setIsSearching] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
@@ -228,8 +228,8 @@ export default function Header() {
                         ) : (
                           <span>
                             {searchResults.length > 0 
-                              ? `Found ${searchResults.length} result${searchResults.length === 1 ? '' : 's'} for "${searchValue}"`
-                              : `No results found for "${searchValue}"`
+                              ? `Found ${searchResults.length} result${searchResults.length === 1 ? '' : 's'} for &quot;${searchValue}&quot;`
+                                                              : `No results found for &quot;${searchValue}&quot;`
                             }
                           </span>
                         )}
@@ -239,27 +239,27 @@ export default function Header() {
                     {/* Results List */}
                     {searchResults.length > 0 && (
                       <div className="p-2">
-                        {searchResults.map((product) => (
+                        {searchResults.map((product, index) => (
                           <div
-                            key={product.id}
-                            onClick={() => handleProductClick(product.slug)}
+                            key={product.id as string || index}
+                            onClick={() => handleProductClick(product.slug as string)}
                             className="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-md cursor-pointer transition-colors"
                           >
                             <div className="relative w-12 h-12 flex-shrink-0">
                               <Image
-                                src={product.image}
-                                alt={product.name}
+                                src={product.image as string}
+                                alt={product.name as string}
                                 fill
                                 className="object-cover rounded-md"
                               />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-gray-900 truncate">{product.name}</p>
-                              <p className="text-xs text-gray-500">{product.category}</p>
+                              <p className="text-sm font-medium text-gray-900 truncate">{product.name as string}</p>
+                              <p className="text-xs text-gray-500">{product.category as string}</p>
                               <p className="text-sm font-semibold text-purple-600">
-                                ${product.price}
-                                {product.originalPrice && (
-                                  <span className="text-xs text-gray-400 line-through ml-2">${product.originalPrice}</span>
+                                ${product.price as number}
+                                {(product.originalPrice as number) > 0 && (
+                                  <span className="text-xs text-gray-400 line-through ml-2">${product.originalPrice as number}</span>
                                 )}
                               </p>
                             </div>
@@ -275,7 +275,7 @@ export default function Header() {
                           onClick={handleSearchSubmit}
                           className="w-full text-center text-sm text-purple-600 hover:text-purple-700 font-medium py-2 hover:bg-purple-50 rounded-md transition-colors"
                         >
-                          View all results for "{searchValue}"
+                          View all results for &quot;{searchValue}&quot;
                         </button>
                       </div>
                     )}

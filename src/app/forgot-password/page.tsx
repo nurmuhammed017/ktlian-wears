@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
       } else {
         setError(result.error || 'Failed to send reset email');
       }
-    } catch (error) {
+    } catch {
       setError('An unexpected error occurred');
     } finally {
       setIsLoading(false);
@@ -58,10 +58,10 @@ export default function ForgotPasswordPage() {
             </div>
             <h2 className="mt-6 text-3xl font-bold text-gray-900">Check your email</h2>
             <p className="mt-2 text-sm text-gray-600">
-              We've sent a password reset link to <strong>{email}</strong>
+              We&apos;ve sent a password reset link to <strong>{email}</strong>
             </p>
             <p className="mt-4 text-sm text-gray-500">
-              If you don't see the email, check your spam folder or try again.
+              If you don&apos;t see the email, check your spam folder or try again.
             </p>
           </div>
         </div>
@@ -98,7 +98,7 @@ export default function ForgotPasswordPage() {
         <div className="text-center">
           <h2 className="text-3xl font-bold text-gray-900">Reset your password</h2>
           <p className="mt-2 text-sm text-gray-600">
-            Enter your email address and we'll send you a link to reset your password.
+                          Enter your email address and we&apos;ll send you a link to reset your password.
           </p>
         </div>
       </div>

@@ -14,4 +14,5 @@ export * from './validation';
 export * from './middleware';
 
 // Re-export commonly used types
-export type { User, Session } from '@/lib/db/schema';
+export type { User } from '@/lib/db/schema';
+// export type { Session } from '@/lib/db/schema'; // Session type not available in current schema

@@ -92,15 +92,15 @@ async function testAPI() {
 }
 
 // Helper function to test with cookies
-async function testWithCookies() {
-  console.log('🍪 Testing with Cookie Management...\n');
+// async function testWithCookies() {
+  // console.log('🍪 Testing with Cookie Management...\n');
   
-  // This would require a more complex setup with cookie handling
-  // For now, we'll just show the structure
-  console.log('To test with cookies, you would need to:');
-  console.log('1. Extract cookies from login response');
-  console.log('2. Include cookies in subsequent requests');
-  console.log('3. Test authenticated endpoints');
-}
+  // // This would require a more complex setup with cookie handling
+  // // For now, we'll just show the structure
+  // console.log('To test with cookies, you would need to:');
+  // console.log('1. Extract cookies from login response');
+  // console.log('2. Include cookies in subsequent requests');
+  // console.log('3. Test authenticated endpoints');
+// }
 
 testAPI();

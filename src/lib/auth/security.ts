@@ -177,7 +177,7 @@ export function validateRequest(request: NextRequest): {
 }
 
 // Log security events
-export function logSecurityEvent(event: string, details: any) {
+export function logSecurityEvent(event: string, details: unknown) {
   console.log(`[SECURITY] ${event}:`, {
     timestamp: new Date().toISOString(),
     event,

@@ -135,7 +135,7 @@ export function validatePassword(password: string): { isValid: boolean; errors: 
     if (error instanceof z.ZodError) {
       return { 
         isValid: false, 
-        errors: error.issues?.map((err: any) => err.message) || ['Invalid password format']
+        errors: error.issues?.map((err: unknown) => (err as { message: string }).message) || ['Invalid password format']
       };
     }
     return { isValid: false, errors: ['Invalid password format'] };

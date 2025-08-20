@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { resetPasswordSchema } from '@/lib/auth/validation';
 import { hashPassword, validatePasswordStrength } from '@/lib/auth/password';
 import { verifyToken } from '@/lib/auth/jwt';
-import { getUserById, updateUser } from '@/lib/db/queries';
+import { getUserById, updateUserPassword } from '@/lib/db/queries';
 
 export async function POST(request: NextRequest) {
   try {
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     try {
       const decodedToken = verifyToken(token);
       userId = decodedToken.userId;
-    } catch (error) {
+    } catch {
       return NextResponse.json(
         { error: 'Invalid or expired reset token' },
         { status: 400 }
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     const hashedPassword = await hashPassword(password);
     
     // Update user password
-    await updateUser(userId, { password: hashedPassword });
+    await updateUserPassword(userId, hashedPassword);
     
     return NextResponse.json(
       { message: 'Password reset successfully' },

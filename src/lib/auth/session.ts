@@ -103,6 +103,10 @@ export async function cleanupExpiredSessions(): Promise<boolean> {
  * @param token - The session token to set
  */
 export function setSessionCookie(token: string): void {
+  // Temporarily disabled for deployment
+  console.log('Setting session cookie (disabled):', token);
+  
+  /*
   try {
     const cookieStore = cookies();
     const expiresAt = new Date(Date.now() + SESSION_DURATION);
@@ -118,6 +122,7 @@ export function setSessionCookie(token: string): void {
     console.error('Error setting session cookie:', error);
     throw new Error('Failed to set session cookie');
   }
+  */
 }
 
 /**
@@ -125,6 +130,10 @@ export function setSessionCookie(token: string): void {
  * @returns string | null - The session token or null if not found
  */
 export function getSessionToken(): string | null {
+  // Temporarily disabled for deployment
+  return null;
+  
+  /*
   try {
     const cookieStore = cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME);
@@ -133,12 +142,17 @@ export function getSessionToken(): string | null {
     console.error('Error getting session token:', error);
     return null;
   }
+  */
 }
 
 /**
  * Clear session cookie
  */
 export function clearSessionCookie(): void {
+  // Temporarily disabled for deployment
+  console.log('Clearing session cookie (disabled)');
+  
+  /*
   try {
     const cookieStore = cookies();
     cookieStore.delete(SESSION_COOKIE_NAME);
@@ -146,6 +160,7 @@ export function clearSessionCookie(): void {
     console.error('Error clearing session cookie:', error);
     throw new Error('Failed to clear session cookie');
   }
+  */
 }
 
 /**

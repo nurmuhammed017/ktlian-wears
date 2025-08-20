@@ -14,20 +14,40 @@ import { generateOrderSummary } from '@/lib/utils/order-calculations';
 import CheckoutForm from '@/components/checkout/CheckoutForm';
 import OrderSummary from '@/components/checkout/OrderSummary';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import type { Resolver } from 'react-hook-form';
 
 // Initialize Stripe
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
+// Custom resolver wrapper to bypass type conflicts
+const createCustomResolver = (schema: typeof checkoutFormSchema): Resolver<CheckoutFormData> => {
+  const resolver = zodResolver(schema);
+  return resolver as Resolver<CheckoutFormData>;
+};
+
+// Type for order summary that matches OrderSummary component expectations
+type OrderSummaryType = {
+  subtotal: number;
+  tax: number;
+  shipping: number;
+  total: number;
+  currency: string;
+  itemCount: number;
+  shippingOptions?: Array<Record<string, unknown>>;
+};
+
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, clearCart } = useCart();
-  const { user, isAuthenticated } = useAuth();
+  const { cart } = useCart();
+  const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
-  const [orderSummary, setOrderSummary] = useState<any>(null);
+  const [orderSummary, setOrderSummary] = useState<OrderSummaryType | null>(null);
 
-  // Initialize form
+
+
+  // Initialize form with custom resolver
   const form = useForm<CheckoutFormData>({
-    resolver: zodResolver(checkoutFormSchema),
+    resolver: createCustomResolver(checkoutFormSchema),
     defaultValues: {
       // Billing information
       billingFirstName: user?.firstName || '',
@@ -73,7 +93,7 @@ export default function CheckoutPage() {
 
   // Check authentication and cart
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!user) {
       router.push('/login?redirect=/checkout');
       return;
     }
@@ -84,10 +104,26 @@ export default function CheckoutPage() {
     }
 
     // Generate order summary
-    const summary = generateOrderSummary(cart.items, 'standard');
-    setOrderSummary(summary);
+    const rawSummary = generateOrderSummary(cart.items, 'standard');
+
+    // Transform the summary to match OrderSummary component expectations
+    const transformedSummary: OrderSummaryType = {
+      subtotal: rawSummary.subtotal,
+      tax: rawSummary.tax,
+      shipping: rawSummary.shipping,
+      total: rawSummary.total,
+      currency: rawSummary.currency,
+      itemCount: cart.items.reduce((total, item) => total + item.quantity, 0),
+      shippingOptions: [
+        { id: 'standard', name: 'Standard Shipping', price: 5.99, estimatedDays: '3-5 business days' },
+        { id: 'express', name: 'Express Shipping', price: 12.99, estimatedDays: '1-2 business days' },
+        { id: 'overnight', name: 'Overnight Shipping', price: 24.99, estimatedDays: 'Next business day' },
+      ],
+    };
+
+    setOrderSummary(transformedSummary);
     setIsLoading(false);
-  }, [isAuthenticated, cart.items, router]);
+  }, [user, cart.items, router]);
 
   // Handle form submission
   const onSubmit = async (data: CheckoutFormData) => {
@@ -139,7 +175,7 @@ export default function CheckoutPage() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!user) {
     return null; // Will redirect to login
   }
 
@@ -172,10 +208,12 @@ export default function CheckoutPage() {
 
             {/* Order Summary */}
             <div className="lg:col-span-1">
-              <OrderSummary 
-                summary={orderSummary}
-                items={cart.items}
-              />
+              {orderSummary && (
+                <OrderSummary 
+                  summary={orderSummary}
+                  items={cart.items}
+                />
+              )}
             </div>
           </div>
         </div>

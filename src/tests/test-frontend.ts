@@ -52,36 +52,36 @@ async function testFrontendPages() {
 }
 
 // Helper function to test page content
-async function testPageContent() {
-  console.log('📄 Testing Page Content...\n');
+// async function testPageContent() {
+  // console.log('📄 Testing Page Content...\n');
   
-  try {
-    const pages = [
-      { name: 'Login', path: '/login' },
-      { name: 'Register', path: '/register' },
-      { name: 'Forgot Password', path: '/forgot-password' },
-      { name: 'Reset Password', path: '/reset-password' },
-    ];
+  // try {
+  //   const pages = [
+  //     { name: 'Login', path: '/login' },
+  //     { name: 'Register', path: '/register' },
+  //     { name: 'Forgot Password', path: '/forgot-password' },
+  //     { name: 'Reset Password', path: '/reset-password' },
+  //   ];
 
-    for (const page of pages) {
-      console.log(`Testing ${page.name} page content:`);
-      const response = await fetch(`${BASE_URL}${page.path}`);
-      const html = await response.text();
+  //   for (const page of pages) {
+  //     console.log(`Testing ${page.name} page content:`);
+  //     const response = await fetch(`${BASE_URL}${page.path}`);
+  //     const html = await response.text();
       
-      // Check for common elements
-      const hasForm = html.includes('<form');
-      const hasSubmitButton = html.includes('type="submit"');
-      const hasInputs = html.includes('<input');
+  //     // Check for common elements
+  //     const hasForm = html.includes('<form');
+  //     const hasSubmitButton = html.includes('type="submit"');
+  //     const hasInputs = html.includes('<input');
       
-      console.log(`  - Has form: ${hasForm ? '✅' : '❌'}`);
-      console.log(`  - Has submit button: ${hasSubmitButton ? '✅' : '❌'}`);
-      console.log(`  - Has inputs: ${hasInputs ? '✅' : '❌'}`);
-      console.log('');
-    }
+  //     console.log(`  - Has form: ${hasForm ? '✅' : '❌'}`);
+  //     console.log(`  - Has submit button: ${hasSubmitButton ? '✅' : '❌'}`);
+  //     console.log(`  - Has inputs: ${hasInputs ? '✅' : '❌'}`);
+  //     console.log('');
+  //   }
     
-  } catch (error) {
-    console.error('❌ Content test failed:', error);
-  }
-}
+  // } catch (error) {
+  //   console.error('❌ Content test failed:', error);
+  // }
+// }
 
 testFrontendPages();

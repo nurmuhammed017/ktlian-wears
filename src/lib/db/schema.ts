@@ -33,7 +33,7 @@ export const products = pgTable('products', {
     price?: number;
     inStock?: boolean;
     attributes?: Record<string, string>;
-  }>>(),
+  }>>().default([]),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
@@ -176,6 +176,15 @@ export const cartItemsRelations = relations(cartItems, ({ one }) => ({
     references: [products.id],
   }),
 }));
+
+// ProductVariant type definition
+export interface ProductVariant {
+  id?: string;
+  name: string;
+  price?: number;
+  inStock?: boolean;
+  attributes?: Record<string, string>;
+}
 
 // Types for TypeScript
 export type User = typeof users.$inferSelect;

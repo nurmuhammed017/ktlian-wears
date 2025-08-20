@@ -2,23 +2,25 @@
 export type { 
   User, 
   NewUser, 
-  Session, 
-  NewSession,
   Product,
   NewProduct,
-  ProductVariant,
-  NewProductVariant,
-  Address,
-  NewAddress,
-  PaymentMethod,
-  NewPaymentMethod,
   Order,
   NewOrder,
   OrderItem,
   NewOrderItem,
-  Payment,
-  NewPayment
+  CartItem as DBCartItem,
+  NewCartItem
 } from '@/lib/db/schema';
+
+// ProductVariant type (defined in schema)
+export type { ProductVariant } from '@/lib/db/schema';
+
+// Frontend-compatible Product type (makes variants optional) - Temporarily disabled
+/*
+export interface FrontendProduct extends Omit<Product, 'variants'> {
+  variants?: Product['variants'];
+}
+*/
 
 // Extended types for frontend use
 export interface CartItem {
@@ -26,8 +28,8 @@ export interface CartItem {
   productId: string;
   variantId?: string;
   quantity: number;
-  product: Product;
-  variant?: ProductVariant;
+  product: import('@/lib/db/schema').Product;
+  variant?: import('@/lib/db/schema').ProductVariant;
 }
 
 export interface Cart {
@@ -132,7 +134,7 @@ export type PaymentMethodType = 'card' | 'paypal' | 'apple_pay' | 'google_pay';
 export type CardBrand = 'visa' | 'mastercard' | 'amex' | 'discover' | 'jcb' | 'diners_club';
 
 // API Response types
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
   error?: string;
@@ -178,7 +180,7 @@ export interface Collection {
   slug: string;
   description: string;
   image: string;
-  products: Product[];
+  products: import('@/lib/db/schema').Product[];
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

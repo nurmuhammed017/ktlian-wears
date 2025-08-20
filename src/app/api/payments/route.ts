@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getSessionWithUser } from '@/lib/auth/session';
+import { getSessionWithUser, getSessionToken } from '@/lib/auth/session';
 import { 
   createPaymentIntent,
   getOrCreateCustomer,
@@ -22,7 +22,14 @@ const createPaymentIntentSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     // Get authenticated user
-    const session = await getSessionWithUser(request);
+    const token = getSessionToken();
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+    const session = await getSessionWithUser(token);
     if (!session) {
       return NextResponse.json(
         { error: 'Unauthorized' },

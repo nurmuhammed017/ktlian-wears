@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getSessionWithUser } from '@/lib/auth/session';
+import { getSessionWithUser, getSessionToken } from '@/lib/auth/session';
 import { 
   getOrderById, 
   getOrderWithDetails,
@@ -15,11 +15,18 @@ const updateOrderSchema = z.object({
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Get authenticated user
-    const session = await getSessionWithUser(request);
+    const token = getSessionToken();
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+    const session = await getSessionWithUser(token);
     if (!session) {
       return NextResponse.json(
         { error: 'Unauthorized' },
@@ -27,7 +34,7 @@ export async function GET(
       );
     }
 
-    const orderId = params.id;
+    const { id: orderId } = await params;
 
     // Get order with details
     const orderWithDetails = await getOrderWithDetails(orderId);
@@ -63,11 +70,18 @@ export async function GET(
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Get authenticated user
-    const session = await getSessionWithUser(request);
+    const token = getSessionToken();
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+    const session = await getSessionWithUser(token);
     if (!session) {
       return NextResponse.json(
         { error: 'Unauthorized' },
@@ -75,7 +89,7 @@ export async function PATCH(
       );
     }
 
-    const orderId = params.id;
+    const { id: orderId } = await params;
     const body = await request.json();
 
     // Validate request body
@@ -111,7 +125,7 @@ export async function PATCH(
       return NextResponse.json(
         { 
           error: 'Validation error', 
-          details: error.errors 
+          details: error.issues 
         },
         { status: 400 }
       );
@@ -127,11 +141,18 @@ export async function PATCH(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Get authenticated user
-    const session = await getSessionWithUser(request);
+    const token = getSessionToken();
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+    const session = await getSessionWithUser(token);
     if (!session) {
       return NextResponse.json(
         { error: 'Unauthorized' },
@@ -139,7 +160,7 @@ export async function DELETE(
       );
     }
 
-    const orderId = params.id;
+    const { id: orderId } = await params;
 
     // Check if order exists and user owns it
     const existingOrder = await getOrderById(orderId);

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { constructWebhookEvent, getPaymentStatus } from '@/lib/payments/stripe';
+import { constructWebhookEvent /* , getPaymentStatus */ } from '@/lib/payments/stripe';
 import { 
   getOrderByPaymentProviderId,
   updateOrderPaymentStatus,
@@ -19,10 +19,16 @@ export async function POST(request: NextRequest) {
 
   try {
     // Verify webhook signature
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+    if (!webhookSecret) {
+      console.warn('STRIPE_WEBHOOK_SECRET not set, skipping webhook verification');
+      return NextResponse.json({ received: true });
+    }
+    
     const event = constructWebhookEvent(
       body,
       signature,
-      process.env.STRIPE_WEBHOOK_SECRET!
+      webhookSecret
     );
 
     console.log('Webhook event received:', event.type);
@@ -154,7 +160,7 @@ async function handlePaymentIntentCanceled(paymentIntent: { id: string }) {
   }
 }
 
-async function handlePaymentMethodAttached(paymentMethod: { id: string; customer: string }) {
+async function handlePaymentMethodAttached(paymentMethod: { id: string; customer: unknown }) {
   try {
     console.log('Payment method attached:', paymentMethod.id);
 

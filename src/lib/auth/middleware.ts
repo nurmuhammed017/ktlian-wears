@@ -6,7 +6,7 @@ import { getCurrentUser } from './session';
  * @param request - The incoming request
  * @returns NextResponse or null if authenticated
  */
-export async function requireAuth(request: NextRequest): Promise<NextResponse | null> {
+export async function requireAuth(/* request: NextRequest */): Promise<NextResponse | null> {
   try {
     const user = await getCurrentUser();
     
@@ -32,7 +32,7 @@ export async function requireAuth(request: NextRequest): Promise<NextResponse | 
  * @param request - The incoming request
  * @returns NextResponse or null if not authenticated
  */
-export async function requireGuest(request: NextRequest): Promise<NextResponse | null> {
+export async function requireGuest(/* request: NextRequest */): Promise<NextResponse | null> {
   try {
     const user = await getCurrentUser();
     
@@ -55,7 +55,7 @@ export async function requireGuest(request: NextRequest): Promise<NextResponse |
  * @param request - The incoming request
  * @returns User object or null
  */
-export async function getAuthUser(request: NextRequest) {
+export async function getAuthUser(/* request: NextRequest */) {
   try {
     return await getCurrentUser();
   } catch (error) {

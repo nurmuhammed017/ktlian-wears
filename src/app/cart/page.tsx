@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/contexts/CartContext';
-import { formatCurrency } from '@/lib/utils/order-calculations';
+// import { formatCurrency } from '@/lib/utils/order-calculations';
 import CartItem from '@/components/cart/CartItem';
 import CartSummary from '@/components/cart/CartSummary';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
@@ -59,7 +59,7 @@ export default function CartPage() {
             </div>
             <h2 className="text-2xl font-medium text-gray-900 mb-4">Your cart is empty</h2>
             <p className="text-gray-600 mb-8">
-              Looks like you haven't added any items to your cart yet.
+              Looks like you haven&apos;t added any items to your cart yet.
             </p>
             <button
               onClick={handleContinueShopping}

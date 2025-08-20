@@ -1,31 +1,44 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useCart } from '@/contexts/CartContext';
 import { formatCurrency } from '@/lib/utils/order-calculations';
+import { ProductVariant } from '@/types';
 
 interface CartItemProps {
-  item: any;
+  item: {
+    id: string;
+    quantity: number;
+    variant?: ProductVariant;
+    product: {
+      id: string;
+      name: string;
+      price: string;
+      originalPrice?: string | null;
+      images?: string[] | null;
+    };
+  };
   isUpdating: boolean;
   setIsUpdating: (updating: boolean) => void;
 }
 
 export default function CartItem({ item, isUpdating, setIsUpdating }: CartItemProps) {
   const { updateQuantity, removeItem } = useCart();
-  const [localQuantity, setLocalQuantity] = useState(item.quantity);
+  // const [localQuantity, setLocalQuantity] = useState(item.quantity);
   const [isRemoving, setIsRemoving] = useState(false);
 
   const handleQuantityChange = async (newQuantity: number) => {
     if (newQuantity < 1) return;
     
     setIsUpdating(true);
-    setLocalQuantity(newQuantity);
+    // setLocalQuantity(newQuantity);
     
     try {
       updateQuantity(item.id, newQuantity);
     } catch (error) {
       console.error('Error updating quantity:', error);
-      setLocalQuantity(item.quantity); // Revert on error
+      // setLocalQuantity(item.quantity); // Revert on error
     } finally {
       setIsUpdating(false);
     }
@@ -42,7 +55,7 @@ export default function CartItem({ item, isUpdating, setIsUpdating }: CartItemPr
     }
   };
 
-  const price = item.variant?.price || item.product.price;
+  const price = item.product.price;
   const totalPrice = Number(price) * item.quantity;
 
   return (
@@ -51,9 +64,11 @@ export default function CartItem({ item, isUpdating, setIsUpdating }: CartItemPr
       <div className="flex-shrink-0">
         <div className="w-20 h-20 bg-gray-200 rounded-md overflow-hidden">
           {item.product.images && item.product.images[0] ? (
-            <img
+            <Image
               src={item.product.images[0]}
               alt={item.product.name}
+              width={80}
+              height={80}
               className="w-full h-full object-cover"
             />
           ) : (

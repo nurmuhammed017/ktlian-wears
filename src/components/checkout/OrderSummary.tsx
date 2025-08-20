@@ -1,10 +1,19 @@
 'use client';
 
+import Image from 'next/image';
 import { CartItem } from '@/types';
 import { formatCurrency } from '@/lib/utils/order-calculations';
 
 interface OrderSummaryProps {
-  summary: any;
+  summary: {
+    subtotal: number;
+    tax: number;
+    shipping: number;
+    total: number;
+    currency: string;
+    itemCount: number;
+    shippingOptions?: Array<Record<string, unknown>>;
+  };
   items: CartItem[];
 }
 
@@ -30,9 +39,11 @@ export default function OrderSummary({ summary, items }: OrderSummaryProps) {
           <div key={item.id} className="flex items-center space-x-3">
             <div className="flex-shrink-0 w-16 h-16">
               {item.product.images && item.product.images[0] ? (
-                <img
+                <Image
                   src={item.product.images[0]}
                   alt={item.product.name}
+                  width={64}
+                  height={64}
                   className="w-full h-full object-cover rounded-md"
                 />
               ) : (
@@ -54,11 +65,11 @@ export default function OrderSummary({ summary, items }: OrderSummaryProps) {
             </div>
             <div className="text-right">
               <p className="text-sm font-medium text-gray-900">
-                {formatCurrency((item.variant?.price || item.product.price) * item.quantity)}
+                {formatCurrency((item.variant?.price || Number(item.product.price)) * item.quantity)}
               </p>
-              {item.product.originalPrice && item.product.originalPrice > (item.variant?.price || item.product.price) && (
+              {item.product.originalPrice && Number(item.product.originalPrice) > (item.variant?.price || Number(item.product.price)) && (
                 <p className="text-xs text-gray-500 line-through">
-                  {formatCurrency(item.product.originalPrice * item.quantity)}
+                  {formatCurrency(Number(item.product.originalPrice) * item.quantity)}
                 </p>
               )}
             </div>
@@ -94,16 +105,16 @@ export default function OrderSummary({ summary, items }: OrderSummaryProps) {
         <div className="mt-6">
           <h3 className="text-sm font-medium text-gray-900 mb-3">Shipping Options</h3>
           <div className="space-y-2">
-            {summary.shippingOptions.map((option: any) => (
-              <div key={option.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-md">
+                            {summary.shippingOptions?.map((option: Record<string, unknown>, index) => (
+              <div key={option.id as string || index} className="flex items-center justify-between p-3 border border-gray-200 rounded-md">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{option.name}</p>
-                  <p className="text-xs text-gray-500">{option.estimatedDays}</p>
-                  {option.description && (
-                    <p className="text-xs text-gray-500">{option.description}</p>
+                  <p className="text-sm font-medium text-gray-900">{option.name as string}</p>
+                  <p className="text-xs text-gray-500">{option.estimatedDays as string}</p>
+                  {(option.description as string) && (
+                    <p className="text-xs text-gray-500">{option.description as string}</p>
                   )}
                 </div>
-                <p className="text-sm font-medium text-gray-900">{formatCurrency(option.price)}</p>
+                <p className="text-sm font-medium text-gray-900">{formatCurrency(option.price as number)}</p>
               </div>
             ))}
           </div>
