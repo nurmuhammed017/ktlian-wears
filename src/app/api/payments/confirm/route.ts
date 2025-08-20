@@ -7,10 +7,9 @@ import {
   getPaymentStatus
 } from '@/lib/payments/stripe';
 import { 
-  getPaymentByProviderId,
-  updatePaymentStatus,
-  updateOrderStatus,
-  getOrderById
+  getOrderByPaymentProviderId,
+  updateOrderPaymentStatus,
+  updateOrderStatus
 } from '@/lib/db/queries';
 
 // Validation schemas
@@ -39,18 +38,17 @@ export async function POST(request: NextRequest) {
     // Get payment intent from Stripe
     const paymentIntent = await getPaymentIntent(validatedData.paymentIntentId);
 
-    // Find payment record in database
-    const payment = await getPaymentByProviderId(paymentIntent.id);
-    if (!payment) {
+    // Find order by payment provider ID
+    const order = await getOrderByPaymentProviderId(paymentIntent.id);
+    if (!order) {
       return NextResponse.json(
-        { error: 'Payment record not found' },
+        { error: 'Order not found' },
         { status: 404 }
       );
     }
 
-    // Check if user owns this payment
-    const order = await getOrderById(payment.orderId);
-    if (!order || order.userId !== session.user.id) {
+    // Check if user owns this order
+    if (order.userId !== session.user.id) {
       return NextResponse.json(
         { error: 'Forbidden' },
         { status: 403 }
@@ -67,14 +65,19 @@ export async function POST(request: NextRequest) {
     // Get payment status
     const status = getPaymentStatus(confirmedPaymentIntent);
 
-    // Update payment status in database
-    await updatePaymentStatus(payment.id, status);
+    // Update order payment status
+    await updateOrderPaymentStatus(
+      order.id,
+      status,
+      'stripe',
+      paymentIntent.id
+    );
 
     // Update order status based on payment status
     if (status === 'succeeded') {
-      await updateOrderStatus(payment.orderId, 'processing');
+      await updateOrderStatus(order.id, 'processing');
     } else if (status === 'failed' || status === 'cancelled') {
-      await updateOrderStatus(payment.orderId, 'pending');
+      await updateOrderStatus(order.id, 'pending');
     }
 
     return NextResponse.json({
@@ -94,7 +97,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { 
           error: 'Validation error', 
-          details: error.errors 
+          details: error.issues 
         },
         { status: 400 }
       );
@@ -133,18 +136,17 @@ export async function GET(request: NextRequest) {
     // Get payment intent from Stripe
     const paymentIntent = await getPaymentIntent(paymentIntentId);
 
-    // Find payment record in database
-    const payment = await getPaymentByProviderId(paymentIntent.id);
-    if (!payment) {
+    // Find order by payment provider ID
+    const order = await getOrderByPaymentProviderId(paymentIntent.id);
+    if (!order) {
       return NextResponse.json(
-        { error: 'Payment record not found' },
+        { error: 'Order not found' },
         { status: 404 }
       );
     }
 
-    // Check if user owns this payment
-    const order = await getOrderById(payment.orderId);
-    if (!order || order.userId !== session.user.id) {
+    // Check if user owns this order
+    if (order.userId !== session.user.id) {
       return NextResponse.json(
         { error: 'Forbidden' },
         { status: 403 }
@@ -162,7 +164,7 @@ export async function GET(request: NextRequest) {
         amount: paymentIntent.amount,
         currency: paymentIntent.currency,
         created: paymentIntent.created,
-        orderId: payment.orderId,
+        orderId: order.id,
         orderNumber: order.orderNumber,
       },
     });

@@ -4,8 +4,7 @@ import { getSessionWithUser } from '@/lib/auth/session';
 import { 
   getOrderById, 
   getOrderWithDetails,
-  updateOrderStatus,
-  getOrdersByUserId
+  updateOrderStatus
 } from '@/lib/db/queries';
 
 // Validation schemas

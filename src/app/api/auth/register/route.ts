@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { hashPassword, validatePasswordStrength } from '@/lib/auth/password';
-import { registerSchema, type RegisterInput } from '@/lib/auth/validation';
+import { registerSchema } from '@/lib/auth/validation';
 import { createUser, getUserByEmail } from '@/lib/db/queries';
 import { createUserSession } from '@/lib/auth/session';
 
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
     });
     
     // Create session for the new user
-    const { token, session } = await createUserSession(newUser);
+    const { token } = await createUserSession(newUser);
     
     // Create response without sensitive data
     const userResponse = {

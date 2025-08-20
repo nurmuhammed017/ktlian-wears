@@ -1,13 +1,6 @@
-import { generateToken, verifyToken, type JWTPayload } from './jwt';
-import { 
-  createSession, 
-  getSessionByToken, 
-  getSessionWithUser, 
-  deleteSession, 
-  deleteExpiredSessions,
-  deleteUserSessions 
-} from '@/lib/db/queries';
-import type { User, Session } from '@/lib/db/schema';
+import { generateToken, verifyToken } from './jwt';
+import { getUserById } from '@/lib/db/queries';
+import type { User } from '@/lib/db/schema';
 import { cookies } from 'next/headers';
 
 // Session configuration
@@ -15,29 +8,19 @@ const SESSION_COOKIE_NAME = 'auth-session';
 const SESSION_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
 
 /**
- * Create a new session for a user
+ * Create a new session for a user using JWT only
  * @param user - The user to create a session for
- * @returns Promise<{ token: string; session: Session }> - The session token and session data
+ * @returns Promise<{ token: string }> - The session token
  */
-export async function createUserSession(user: User): Promise<{ token: string; session: Session }> {
+export async function createUserSession(user: User): Promise<{ token: string }> {
   try {
-    // Generate JWT token
+    // Generate JWT token with user data
     const token = generateToken({
       userId: user.id,
       email: user.email
     });
 
-    // Calculate expiration date
-    const expiresAt = new Date(Date.now() + SESSION_DURATION);
-
-    // Create session in database
-    const session = await createSession({
-      userId: user.id,
-      token,
-      expiresAt
-    });
-
-    return { token, session };
+    return { token };
   } catch (error) {
     console.error('Error creating user session:', error);
     throw new Error('Failed to create session');
@@ -47,36 +30,21 @@ export async function createUserSession(user: User): Promise<{ token: string; se
 /**
  * Validate a session token and return user data
  * @param token - The session token to validate
- * @returns Promise<{ user: User; session: Session } | null> - User and session data or null if invalid
+ * @returns Promise<{ user: User } | null> - User data or null if invalid
  */
-export async function validateSession(token: string): Promise<{ user: User; session: Session } | null> {
+export async function validateSession(token: string): Promise<{ user: User } | null> {
   try {
-    // First verify JWT token
+    // Verify JWT token
     const jwtPayload = verifyToken(token);
     
-    // Then check if session exists in database
-    const sessionData = await getSessionWithUser(token);
+    // Get user from database to ensure they still exist
+    const user = await getUserById(jwtPayload.userId);
     
-    if (!sessionData) {
+    if (!user) {
       return null;
     }
 
-    // Check if session is expired
-    if (new Date() > sessionData.session.expiresAt) {
-      // Clean up expired session
-      await deleteSession(token);
-      return null;
-    }
-
-    // Check if JWT payload matches session data
-    if (jwtPayload.userId !== sessionData.session.userId) {
-      return null;
-    }
-
-    return {
-      user: sessionData.user,
-      session: sessionData.session
-    };
+    return { user };
   } catch (error) {
     console.error('Error validating session:', error);
     return null;
@@ -84,13 +52,15 @@ export async function validateSession(token: string): Promise<{ user: User; sess
 }
 
 /**
- * Invalidate a session (logout)
- * @param token - The session token to invalidate
- * @returns Promise<boolean> - True if session was invalidated, false otherwise
+ * Invalidate a session (logout) - just clear the cookie
+ * @param token - The session token to invalidate (not used in JWT-only approach)
+ * @returns Promise<boolean> - Always returns true
  */
 export async function invalidateSession(token: string): Promise<boolean> {
   try {
-    await deleteSession(token);
+    // In JWT-only approach, we just clear the cookie
+    // The token itself remains valid until expiration
+    clearSessionCookie();
     return true;
   } catch (error) {
     console.error('Error invalidating session:', error);
@@ -99,13 +69,14 @@ export async function invalidateSession(token: string): Promise<boolean> {
 }
 
 /**
- * Invalidate all sessions for a user
+ * Invalidate all sessions for a user - not applicable in JWT-only approach
  * @param userId - The user ID to invalidate sessions for
- * @returns Promise<boolean> - True if sessions were invalidated, false otherwise
+ * @returns Promise<boolean> - Always returns true
  */
 export async function invalidateUserSessions(userId: string): Promise<boolean> {
   try {
-    await deleteUserSessions(userId);
+    // In JWT-only approach, we can't invalidate all sessions
+    // They will expire naturally based on JWT expiration
     return true;
   } catch (error) {
     console.error('Error invalidating user sessions:', error);
@@ -114,12 +85,12 @@ export async function invalidateUserSessions(userId: string): Promise<boolean> {
 }
 
 /**
- * Clean up expired sessions from the database
- * @returns Promise<boolean> - True if cleanup was successful, false otherwise
+ * Clean up expired sessions - not applicable in JWT-only approach
+ * @returns Promise<boolean> - Always returns true
  */
 export async function cleanupExpiredSessions(): Promise<boolean> {
   try {
-    await deleteExpiredSessions();
+    // In JWT-only approach, sessions expire automatically
     return true;
   } catch (error) {
     console.error('Error cleaning up expired sessions:', error);
@@ -208,23 +179,42 @@ export async function isAuthenticated(): Promise<boolean> {
 /**
  * Refresh a session (extend expiration)
  * @param token - The current session token
- * @returns Promise<{ token: string; session: Session } | null> - New session data or null if failed
+ * @returns Promise<{ token: string } | null> - New session data or null if failed
  */
-export async function refreshSession(token: string): Promise<{ token: string; session: Session } | null> {
+export async function refreshSession(token: string): Promise<{ token: string } | null> {
   try {
     const sessionData = await validateSession(token);
     if (!sessionData) {
       return null;
     }
 
-    // Delete old session
-    await deleteSession(token);
-
-    // Create new session
+    // Create new session with same user
     const newSessionData = await createUserSession(sessionData.user);
     return newSessionData;
   } catch (error) {
     console.error('Error refreshing session:', error);
+    return null;
+  }
+}
+
+/**
+ * Get session with user data (for backward compatibility)
+ * @param token - The session token
+ * @returns Promise<{ user: User; session: { token: string } } | null> - User and session data or null if invalid
+ */
+export async function getSessionWithUser(token: string): Promise<{ user: User; session: { token: string } } | null> {
+  try {
+    const sessionData = await validateSession(token);
+    if (!sessionData) {
+      return null;
+    }
+
+    return {
+      user: sessionData.user,
+      session: { token }
+    };
+  } catch (error) {
+    console.error('Error getting session with user:', error);
     return null;
   }
 }

@@ -4,7 +4,7 @@ import { updateUser } from '@/lib/db/queries';
 import { updateProfileSchema } from '@/lib/auth/validation';
 
 // GET - Get current user profile
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     // Get current authenticated user
     const user = await getCurrentUser();
@@ -73,7 +73,7 @@ export async function PUT(request: NextRequest) {
     const { firstName, lastName, email } = validationResult.data;
     
     // Prepare update data
-    const updateData: any = {};
+    const updateData: Partial<{ firstName: string; lastName: string; email: string }> = {};
     if (firstName !== undefined) updateData.firstName = firstName;
     if (lastName !== undefined) updateData.lastName = lastName;
     if (email !== undefined) updateData.email = email;

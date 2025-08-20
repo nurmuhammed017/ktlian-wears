@@ -7,21 +7,38 @@ import {
   getOrdersCountByUserId,
   generateOrderNumber,
   checkProductStock,
-  getProductById,
-  getProductVariantById
+  getProductById
 } from '@/lib/db/queries';
-import type { CartItem } from '@/types';
 
 // Validation schemas
 const createOrderSchema = z.object({
   items: z.array(z.object({
     productId: z.string().uuid(),
-    variantId: z.string().uuid().optional(),
+    variantName: z.string().optional(),
     quantity: z.number().int().positive().max(999),
   })).min(1),
-  billingAddressId: z.string().uuid().optional(),
-  shippingAddressId: z.string().uuid().optional(),
-  paymentMethodId: z.string().uuid().optional(),
+  billingAddress: z.object({
+    firstName: z.string().min(1),
+    lastName: z.string().min(1),
+    address1: z.string().min(1),
+    address2: z.string().optional(),
+    city: z.string().min(1),
+    state: z.string().min(1),
+    postalCode: z.string().min(1),
+    country: z.string().min(1),
+    phone: z.string().optional(),
+  }),
+  shippingAddress: z.object({
+    firstName: z.string().min(1),
+    lastName: z.string().min(1),
+    address1: z.string().min(1),
+    address2: z.string().optional(),
+    city: z.string().min(1),
+    state: z.string().min(1),
+    postalCode: z.string().min(1),
+    country: z.string().min(1),
+    phone: z.string().optional(),
+  }),
   notes: z.string().optional(),
   useSameAddressForShipping: z.boolean().default(true),
 });
@@ -87,7 +104,7 @@ export async function POST(request: NextRequest) {
     for (const item of validatedData.items) {
       const inStock = await checkProductStock(
         item.productId, 
-        item.variantId, 
+        item.variantName, 
         item.quantity
       );
       
@@ -115,15 +132,11 @@ export async function POST(request: NextRequest) {
       let unitPrice = Number(product.price);
       let variant = null;
 
-      if (item.variantId) {
-        variant = await getProductVariantById(item.variantId);
-        if (!variant) {
-          return NextResponse.json(
-            { error: `Product variant not found: ${item.variantId}` },
-            { status: 400 }
-          );
+      if (item.variantName && product.variants) {
+        variant = product.variants.find(v => v.name === item.variantName);
+        if (variant && variant.price) {
+          unitPrice = variant.price;
         }
-        unitPrice = Number(variant.price);
       }
 
       const totalPrice = unitPrice * item.quantity;
@@ -143,7 +156,7 @@ export async function POST(request: NextRequest) {
 
       orderItems.push({
         productId: item.productId,
-        variantId: item.variantId,
+        variantName: item.variantName,
         quantity: item.quantity,
         unitPrice: unitPrice.toString(),
         totalPrice: totalPrice.toString(),
@@ -159,6 +172,11 @@ export async function POST(request: NextRequest) {
     // Generate order number
     const orderNumber = await generateOrderNumber();
 
+    // Prepare addresses
+    const shippingAddress = validatedData.useSameAddressForShipping 
+      ? validatedData.billingAddress 
+      : validatedData.shippingAddress;
+
     // Create order
     const orderData = {
       userId: session.user.id,
@@ -169,9 +187,8 @@ export async function POST(request: NextRequest) {
       shipping: shipping.toString(),
       total: total.toString(),
       currency: 'USD',
-      billingAddressId: validatedData.billingAddressId || null,
-      shippingAddressId: validatedData.shippingAddressId || null,
-      paymentMethodId: validatedData.paymentMethodId || null,
+      billingAddress: validatedData.billingAddress,
+      shippingAddress,
       notes: validatedData.notes || null,
       metadata: {
         useSameAddressForShipping: validatedData.useSameAddressForShipping,
@@ -194,7 +211,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { 
           error: 'Validation error', 
-          details: error.errors 
+          details: error.issues 
         },
         { status: 400 }
       );

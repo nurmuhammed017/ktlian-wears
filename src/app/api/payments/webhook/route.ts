@@ -1,14 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { constructWebhookEvent, getPaymentStatus } from '@/lib/payments/stripe';
 import { 
-  getPaymentByProviderId,
-  updatePaymentStatus,
-  updateOrderStatus,
-  getOrderById
-} from '@/lib/db/queries';
-import { 
-  createPaymentMethod,
-  setDefaultPaymentMethod
+  getOrderByPaymentProviderId,
+  updateOrderPaymentStatus,
+  updateOrderStatus
 } from '@/lib/db/queries';
 
 export async function POST(request: NextRequest) {
@@ -72,27 +67,27 @@ export async function POST(request: NextRequest) {
   }
 }
 
-async function handlePaymentIntentSucceeded(paymentIntent: any) {
+async function handlePaymentIntentSucceeded(paymentIntent: { id: string }) {
   try {
     console.log('Payment succeeded:', paymentIntent.id);
 
-    // Find payment record
-    const payment = await getPaymentByProviderId(paymentIntent.id);
-    if (!payment) {
-      console.error('Payment record not found:', paymentIntent.id);
+    // Find order by payment provider ID
+    const order = await getOrderByPaymentProviderId(paymentIntent.id);
+    if (!order) {
+      console.error('Order not found for payment:', paymentIntent.id);
       return;
     }
 
-    // Update payment status
-    await updatePaymentStatus(payment.id, 'succeeded');
+    // Update order payment status
+    await updateOrderPaymentStatus(
+      order.id,
+      'succeeded',
+      'stripe',
+      paymentIntent.id
+    );
 
     // Update order status to processing
-    await updateOrderStatus(payment.orderId, 'processing');
-
-    // Save payment method if requested
-    if (payment.metadata?.savePaymentMethod && paymentIntent.payment_method) {
-      await savePaymentMethod(paymentIntent);
-    }
+    await updateOrderStatus(order.id, 'processing');
 
     console.log('Payment processing completed for:', paymentIntent.id);
 
@@ -101,22 +96,27 @@ async function handlePaymentIntentSucceeded(paymentIntent: any) {
   }
 }
 
-async function handlePaymentIntentFailed(paymentIntent: any) {
+async function handlePaymentIntentFailed(paymentIntent: { id: string }) {
   try {
     console.log('Payment failed:', paymentIntent.id);
 
-    // Find payment record
-    const payment = await getPaymentByProviderId(paymentIntent.id);
-    if (!payment) {
-      console.error('Payment record not found:', paymentIntent.id);
+    // Find order by payment provider ID
+    const order = await getOrderByPaymentProviderId(paymentIntent.id);
+    if (!order) {
+      console.error('Order not found for payment:', paymentIntent.id);
       return;
     }
 
-    // Update payment status
-    await updatePaymentStatus(payment.id, 'failed');
+    // Update order payment status
+    await updateOrderPaymentStatus(
+      order.id,
+      'failed',
+      'stripe',
+      paymentIntent.id
+    );
 
     // Update order status back to pending
-    await updateOrderStatus(payment.orderId, 'pending');
+    await updateOrderStatus(order.id, 'pending');
 
     console.log('Payment failure handled for:', paymentIntent.id);
 
@@ -125,22 +125,27 @@ async function handlePaymentIntentFailed(paymentIntent: any) {
   }
 }
 
-async function handlePaymentIntentCanceled(paymentIntent: any) {
+async function handlePaymentIntentCanceled(paymentIntent: { id: string }) {
   try {
     console.log('Payment canceled:', paymentIntent.id);
 
-    // Find payment record
-    const payment = await getPaymentByProviderId(paymentIntent.id);
-    if (!payment) {
-      console.error('Payment record not found:', paymentIntent.id);
+    // Find order by payment provider ID
+    const order = await getOrderByPaymentProviderId(paymentIntent.id);
+    if (!order) {
+      console.error('Order not found for payment:', paymentIntent.id);
       return;
     }
 
-    // Update payment status
-    await updatePaymentStatus(payment.id, 'cancelled');
+    // Update order payment status
+    await updateOrderPaymentStatus(
+      order.id,
+      'cancelled',
+      'stripe',
+      paymentIntent.id
+    );
 
     // Update order status back to pending
-    await updateOrderStatus(payment.orderId, 'pending');
+    await updateOrderStatus(order.id, 'pending');
 
     console.log('Payment cancellation handled for:', paymentIntent.id);
 
@@ -149,7 +154,7 @@ async function handlePaymentIntentCanceled(paymentIntent: any) {
   }
 }
 
-async function handlePaymentMethodAttached(paymentMethod: any) {
+async function handlePaymentMethodAttached(paymentMethod: { id: string; customer: string }) {
   try {
     console.log('Payment method attached:', paymentMethod.id);
 
@@ -161,44 +166,6 @@ async function handlePaymentMethodAttached(paymentMethod: any) {
 
   } catch (error) {
     console.error('Error handling payment method attachment:', error);
-  }
-}
-
-async function savePaymentMethod(paymentIntent: any) {
-  try {
-    if (!paymentIntent.payment_method || !paymentIntent.metadata?.customerId) {
-      return;
-    }
-
-    const paymentMethod = paymentIntent.payment_method;
-    const customerId = paymentIntent.metadata.customerId;
-
-    // Create payment method record in database
-    const paymentMethodData = {
-      userId: paymentIntent.metadata.userId,
-      type: paymentMethod.type,
-      provider: 'stripe',
-      providerId: paymentMethod.id,
-      last4: paymentMethod.card?.last4,
-      brand: paymentMethod.card?.brand,
-      expiryMonth: paymentMethod.card?.exp_month,
-      expiryYear: paymentMethod.card?.exp_year,
-      isDefault: false, // Will be set to true if it's the first one
-      metadata: {
-        customerId,
-        fingerprint: paymentMethod.card?.fingerprint,
-      },
-    };
-
-    const savedPaymentMethod = await createPaymentMethod(paymentMethodData);
-
-    // If this is the first payment method for the user, set it as default
-    // You might want to add logic here to check if it's the first one
-
-    console.log('Payment method saved:', savedPaymentMethod.id);
-
-  } catch (error) {
-    console.error('Error saving payment method:', error);
   }
 }
 

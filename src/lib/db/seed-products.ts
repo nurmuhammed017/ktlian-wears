@@ -1,75 +1,132 @@
 import { db } from './index';
-import { products, productVariants } from './schema';
+import { products } from './schema';
 
 export async function seedProducts() {
   console.log('🌱 Seeding products...');
 
   try {
     // Clear existing products
-    await db.delete(productVariants);
     await db.delete(products);
 
-    // Sample products data
+    // Sample products data with variants included as JSON
     const sampleProducts = [
       {
         id: 'prod_1',
         name: 'Classic White T-Shirt',
         description: 'Premium cotton oversized t-shirt with a comfortable fit',
-        price: 29.99,
-        originalPrice: 39.99,
+        price: '29.99',
+        originalPrice: '39.99',
         images: ['/assets/1.png'],
         category: 'T-Shirts',
+        slug: 'classic-white-t-shirt',
         inStock: true,
-        metadata: {
-          material: '100% Cotton',
-          fit: 'Oversized',
-          care: 'Machine wash cold'
-        }
+        tags: ['cotton', 'oversized', 'casual'],
+        rating: '4.5',
+        reviewCount: 12,
+        variants: [
+          {
+            name: 'Small',
+            price: 29.99,
+            inStock: true,
+            attributes: { size: 'S' }
+          },
+          {
+            name: 'Medium',
+            price: 29.99,
+            inStock: true,
+            attributes: { size: 'M' }
+          },
+          {
+            name: 'Large',
+            price: 29.99,
+            inStock: true,
+            attributes: { size: 'L' }
+          }
+        ]
       },
       {
         id: 'prod_2',
         name: 'Denim Jacket',
         description: 'Classic denim jacket with modern styling',
-        price: 89.99,
+        price: '89.99',
         originalPrice: null,
         images: ['/assets/2.png'],
         category: 'Jackets',
+        slug: 'denim-jacket',
         inStock: true,
-        metadata: {
-          material: 'Denim',
-          fit: 'Regular',
-          care: 'Machine wash cold'
-        }
+        tags: ['denim', 'jacket', 'casual'],
+        rating: '4.3',
+        reviewCount: 8,
+        variants: [
+          {
+            name: 'Small',
+            price: 89.99,
+            inStock: true,
+            attributes: { size: 'S' }
+          },
+          {
+            name: 'Medium',
+            price: 89.99,
+            inStock: true,
+            attributes: { size: 'M' }
+          }
+        ]
       },
       {
         id: 'prod_3',
         name: 'Black Hoodie',
         description: 'Comfortable black hoodie perfect for casual wear',
-        price: 59.99,
-        originalPrice: 69.99,
+        price: '59.99',
+        originalPrice: '69.99',
         images: ['/assets/3.png'],
         category: 'Hoodies',
+        slug: 'black-hoodie',
         inStock: true,
-        metadata: {
-          material: 'Cotton/Polyester blend',
-          fit: 'Regular',
-          care: 'Machine wash cold'
-        }
+        tags: ['hoodie', 'casual', 'warm'],
+        rating: '4.7',
+        reviewCount: 15,
+        variants: [
+          {
+            name: 'Small',
+            price: 59.99,
+            inStock: true,
+            attributes: { size: 'S' }
+          },
+          {
+            name: 'Medium',
+            price: 59.99,
+            inStock: true,
+            attributes: { size: 'M' }
+          }
+        ]
       },
       {
         id: 'prod_4',
         name: 'Striped Polo Shirt',
         description: 'Classic striped polo shirt for a smart casual look',
-        price: 44.99,
+        price: '44.99',
         originalPrice: null,
         images: ['/assets/4.png'],
         category: 'Polo Shirts',
+        slug: 'striped-polo-shirt',
         inStock: true,
-        metadata: {
-          material: 'Cotton',
-          fit: 'Regular',
-          care: 'Machine wash cold'
-        }
+        tags: ['polo', 'striped', 'smart-casual'],
+        rating: '4.2',
+        reviewCount: 6,
+        variants: [
+          {
+            name: 'Small',
+            price: 44.99,
+            inStock: true,
+            attributes: { size: 'S' }
+          },
+          {
+            name: 'Medium',
+            price: 44.99,
+            inStock: true,
+            attributes: { size: 'M' }
+          }
+        ]
       }
     ];
 
@@ -78,98 +135,8 @@ export async function seedProducts() {
       await db.insert(products).values(product);
     }
 
-    // Sample product variants
-    const sampleVariants = [
-      {
-        id: 'var_1',
-        productId: 'prod_1',
-        name: 'Small',
-        sku: 'TSHIRT-WHITE-S',
-        price: 29.99,
-        inStock: true,
-        metadata: { size: 'S' }
-      },
-      {
-        id: 'var_2',
-        productId: 'prod_1',
-        name: 'Medium',
-        sku: 'TSHIRT-WHITE-M',
-        price: 29.99,
-        inStock: true,
-        metadata: { size: 'M' }
-      },
-      {
-        id: 'var_3',
-        productId: 'prod_1',
-        name: 'Large',
-        sku: 'TSHIRT-WHITE-L',
-        price: 29.99,
-        inStock: true,
-        metadata: { size: 'L' }
-      },
-      {
-        id: 'var_4',
-        productId: 'prod_2',
-        name: 'Small',
-        sku: 'DENIM-S',
-        price: 89.99,
-        inStock: true,
-        metadata: { size: 'S' }
-      },
-      {
-        id: 'var_5',
-        productId: 'prod_2',
-        name: 'Medium',
-        sku: 'DENIM-M',
-        price: 89.99,
-        inStock: true,
-        metadata: { size: 'M' }
-      },
-      {
-        id: 'var_6',
-        productId: 'prod_3',
-        name: 'Small',
-        sku: 'HOODIE-BLACK-S',
-        price: 59.99,
-        inStock: true,
-        metadata: { size: 'S' }
-      },
-      {
-        id: 'var_7',
-        productId: 'prod_3',
-        name: 'Medium',
-        sku: 'HOODIE-BLACK-M',
-        price: 59.99,
-        inStock: true,
-        metadata: { size: 'M' }
-      },
-      {
-        id: 'var_8',
-        productId: 'prod_4',
-        name: 'Small',
-        sku: 'POLO-STRIPE-S',
-        price: 44.99,
-        inStock: true,
-        metadata: { size: 'S' }
-      },
-      {
-        id: 'var_9',
-        productId: 'prod_4',
-        name: 'Medium',
-        sku: 'POLO-STRIPE-M',
-        price: 44.99,
-        inStock: true,
-        metadata: { size: 'M' }
-      }
-    ];
-
-    // Insert variants
-    for (const variant of sampleVariants) {
-      await db.insert(productVariants).values(variant);
-    }
-
     console.log('✅ Products seeded successfully!');
-    console.log(`📦 Created ${sampleProducts.length} products with ${sampleVariants.length} variants`);
+    console.log(`📦 Created ${sampleProducts.length} products with variants`);
 
   } catch (error) {
     console.error('❌ Error seeding products:', error);

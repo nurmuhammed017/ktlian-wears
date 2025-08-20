@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     await invalidateUserSessions(user.id);
     
     // Create new session
-    const { token, session } = await createUserSession(user);
+    const { token } = await createUserSession(user);
     
     // Create response without sensitive data
     const userResponse = {

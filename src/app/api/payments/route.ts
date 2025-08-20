@@ -8,11 +8,7 @@ import {
 } from '@/lib/payments/stripe';
 import { 
   getOrderById,
-  updateOrderStatus
-} from '@/lib/db/queries';
-import { 
-  createPayment,
-  updatePaymentStatus
+  updateOrderPaymentStatus
 } from '@/lib/db/queries';
 
 // Validation schemas
@@ -87,23 +83,13 @@ export async function POST(request: NextRequest) {
       metadata
     );
 
-    // Create payment record in database
-    const paymentData = {
-      orderId: order.id,
-      provider: 'stripe',
-      providerPaymentId: paymentIntent.id,
-      amount: order.total,
-      currency: order.currency,
-      status: 'pending',
-      paymentIntent: paymentIntent.id,
-      metadata: {
-        customerId: customer.id,
-        savePaymentMethod: validatedData.savePaymentMethod,
-        paymentMethodType: validatedData.paymentMethodType,
-      },
-    };
-
-    const payment = await createPayment(paymentData);
+    // Update order with payment information
+    await updateOrderPaymentStatus(
+      order.id,
+      'pending',
+      'stripe',
+      paymentIntent.id
+    );
 
     return NextResponse.json({
       success: true,
@@ -124,7 +110,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { 
           error: 'Validation error', 
-          details: error.errors 
+          details: error.issues 
         },
         { status: 400 }
       );

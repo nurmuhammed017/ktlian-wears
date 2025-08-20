@@ -4,25 +4,16 @@ import {
   users,
   orders,
   orderItems,
-  addresses,
-  paymentMethods,
-  payments,
+  cartItems,
   products,
-  productVariants,
   type Order,
   type NewOrder,
   type OrderItem,
   type NewOrderItem,
-  type Address,
-  type NewAddress,
-  type PaymentMethod,
-  type NewPaymentMethod,
-  type Payment,
-  type NewPayment,
+  type CartItem,
+  type NewCartItem,
   type Product,
   type NewProduct,
-  type ProductVariant,
-  type NewProductVariant,
 } from './schema';
 
 // ============================================================================
@@ -61,15 +52,9 @@ export async function getOrderWithDetails(orderId: string) {
     .from(orderItems)
     .where(eq(orderItems.orderId, orderId));
 
-  const orderPayments = await db
-    .select()
-    .from(payments)
-    .where(eq(payments.orderId, orderId));
-
   return {
     ...order,
     items,
-    payments: orderPayments,
   };
 }
 
@@ -107,6 +92,21 @@ export async function updateOrderStatus(orderId: string, status: Order['status']
   return order;
 }
 
+export async function updateOrderPaymentStatus(orderId: string, paymentStatus: string, paymentProvider?: string, paymentProviderId?: string) {
+  const [order] = await db
+    .update(orders)
+    .set({ 
+      paymentStatus, 
+      paymentProvider,
+      paymentProviderId,
+      updatedAt: new Date() 
+    })
+    .where(eq(orders.id, orderId))
+    .returning();
+  
+  return order;
+}
+
 export async function getOrderByOrderNumber(orderNumber: string) {
   const [order] = await db
     .select()
@@ -116,203 +116,115 @@ export async function getOrderByOrderNumber(orderNumber: string) {
   return order;
 }
 
-// ============================================================================
-// ADDRESS QUERIES
-// ============================================================================
-
-export async function createAddress(addressData: NewAddress) {
-  const [address] = await db
-    .insert(addresses)
-    .values(addressData)
-    .returning();
-  
-  return address;
-}
-
-export async function getAddressById(addressId: string) {
-  const [address] = await db
+export async function getOrderByPaymentProviderId(providerPaymentId: string) {
+  const [order] = await db
     .select()
-    .from(addresses)
-    .where(eq(addresses.id, addressId));
+    .from(orders)
+    .where(eq(orders.paymentProviderId, providerPaymentId));
   
-  return address;
+  return order;
 }
 
-export async function getAddressesByUserId(userId: string, type?: Address['type']) {
-  if (type) {
-    return await db
-      .select()
-      .from(addresses)
-      .where(and(eq(addresses.userId, userId), eq(addresses.type, type)))
-      .orderBy(desc(addresses.isDefault), desc(addresses.createdAt));
+// ============================================================================
+// CART QUERIES
+// ============================================================================
+
+export async function getCartItemsByUserId(userId: string) {
+  return await db
+    .select({
+      id: cartItems.id,
+      quantity: cartItems.quantity,
+      variantName: cartItems.variantName,
+      createdAt: cartItems.createdAt,
+      updatedAt: cartItems.updatedAt,
+      product: {
+        id: products.id,
+        name: products.name,
+        description: products.description,
+        price: products.price,
+        originalPrice: products.originalPrice,
+        images: products.images,
+        category: products.category,
+        slug: products.slug,
+        inStock: products.inStock,
+        variants: products.variants,
+      }
+    })
+    .from(cartItems)
+    .innerJoin(products, eq(cartItems.productId, products.id))
+    .where(eq(cartItems.userId, userId))
+    .orderBy(desc(cartItems.createdAt));
+}
+
+export async function addToCart(cartItemData: NewCartItem) {
+  // Check if item already exists in cart
+  const existingItem = await db
+    .select()
+    .from(cartItems)
+    .where(
+      and(
+        eq(cartItems.userId, cartItemData.userId),
+        eq(cartItems.productId, cartItemData.productId),
+        eq(cartItems.variantName, cartItemData.variantName || '')
+      )
+    )
+    .limit(1);
+
+  if (existingItem.length > 0) {
+    // Update quantity
+    const [updatedItem] = await db
+      .update(cartItems)
+      .set({ 
+        quantity: existingItem[0].quantity + (cartItemData.quantity || 1),
+        updatedAt: new Date()
+      })
+      .where(eq(cartItems.id, existingItem[0].id))
+      .returning();
+    
+    return updatedItem;
+  } else {
+    // Create new cart item
+    const [newItem] = await db
+      .insert(cartItems)
+      .values(cartItemData)
+      .returning();
+    
+    return newItem;
   }
-  
-  return await db
-    .select()
-    .from(addresses)
-    .where(eq(addresses.userId, userId))
-    .orderBy(desc(addresses.isDefault), desc(addresses.createdAt));
 }
 
-export async function updateAddress(addressId: string, addressData: Partial<NewAddress>) {
-  const [address] = await db
-    .update(addresses)
+export async function updateCartItemQuantity(cartItemId: string, quantity: number) {
+  const [cartItem] = await db
+    .update(cartItems)
     .set({ 
-      ...addressData, 
+      quantity, 
       updatedAt: new Date() 
     })
-    .where(eq(addresses.id, addressId))
+    .where(eq(cartItems.id, cartItemId))
     .returning();
   
-  return address;
+  return cartItem;
 }
 
-export async function deleteAddress(addressId: string) {
+export async function removeFromCart(cartItemId: string) {
   await db
-    .delete(addresses)
-    .where(eq(addresses.id, addressId));
+    .delete(cartItems)
+    .where(eq(cartItems.id, cartItemId));
 }
 
-export async function setDefaultAddress(userId: string, addressId: string, type: Address['type']) {
-  return await db.transaction(async (tx) => {
-    // Remove default from all addresses of this type for this user
-    await tx
-      .update(addresses)
-      .set({ isDefault: false })
-      .where(and(
-        eq(addresses.userId, userId),
-        eq(addresses.type, type)
-      ));
-    
-    // Set the new default address
-    const [address] = await tx
-      .update(addresses)
-      .set({ isDefault: true })
-      .where(eq(addresses.id, addressId))
-      .returning();
-    
-    return address;
-  });
-}
-
-// ============================================================================
-// PAYMENT METHOD QUERIES
-// ============================================================================
-
-export async function createPaymentMethod(paymentMethodData: NewPaymentMethod) {
-  const [paymentMethod] = await db
-    .insert(paymentMethods)
-    .values(paymentMethodData)
-    .returning();
-  
-  return paymentMethod;
-}
-
-export async function getPaymentMethodById(paymentMethodId: string) {
-  const [paymentMethod] = await db
-    .select()
-    .from(paymentMethods)
-    .where(eq(paymentMethods.id, paymentMethodId));
-  
-  return paymentMethod;
-}
-
-export async function getPaymentMethodsByUserId(userId: string) {
-  return await db
-    .select()
-    .from(paymentMethods)
-    .where(eq(paymentMethods.userId, userId))
-    .orderBy(desc(paymentMethods.isDefault), desc(paymentMethods.createdAt));
-}
-
-export async function updatePaymentMethod(paymentMethodId: string, paymentMethodData: Partial<NewPaymentMethod>) {
-  const [paymentMethod] = await db
-    .update(paymentMethods)
-    .set({ 
-      ...paymentMethodData, 
-      updatedAt: new Date() 
-    })
-    .where(eq(paymentMethods.id, paymentMethodId))
-    .returning();
-  
-  return paymentMethod;
-}
-
-export async function deletePaymentMethod(paymentMethodId: string) {
+export async function clearUserCart(userId: string) {
   await db
-    .delete(paymentMethods)
-    .where(eq(paymentMethods.id, paymentMethodId));
+    .delete(cartItems)
+    .where(eq(cartItems.userId, userId));
 }
 
-export async function setDefaultPaymentMethod(userId: string, paymentMethodId: string) {
-  return await db.transaction(async (tx) => {
-    // Remove default from all payment methods for this user
-    await tx
-      .update(paymentMethods)
-      .set({ isDefault: false })
-      .where(eq(paymentMethods.userId, userId));
-    
-    // Set the new default payment method
-    const [paymentMethod] = await tx
-      .update(paymentMethods)
-      .set({ isDefault: true })
-      .where(eq(paymentMethods.id, paymentMethodId))
-      .returning();
-    
-    return paymentMethod;
-  });
-}
-
-// ============================================================================
-// PAYMENT QUERIES
-// ============================================================================
-
-export async function createPayment(paymentData: NewPayment) {
-  const [payment] = await db
-    .insert(payments)
-    .values(paymentData)
-    .returning();
+export async function getCartItemCount(userId: string) {
+  const [{ value }] = await db
+    .select({ value: count() })
+    .from(cartItems)
+    .where(eq(cartItems.userId, userId));
   
-  return payment;
-}
-
-export async function getPaymentById(paymentId: string) {
-  const [payment] = await db
-      .select()
-    .from(payments)
-    .where(eq(payments.id, paymentId));
-  
-  return payment;
-}
-
-export async function getPaymentsByOrderId(orderId: string) {
-  return await db
-    .select()
-    .from(payments)
-    .where(eq(payments.orderId, orderId))
-    .orderBy(desc(payments.createdAt));
-}
-
-export async function updatePaymentStatus(paymentId: string, status: Payment['status']) {
-  const [payment] = await db
-    .update(payments)
-    .set({ 
-      status, 
-      updatedAt: new Date() 
-    })
-    .where(eq(payments.id, paymentId))
-    .returning();
-  
-  return payment;
-}
-
-export async function getPaymentByProviderId(providerPaymentId: string) {
-  const [payment] = await db
-    .select()
-    .from(payments)
-    .where(eq(payments.providerPaymentId, providerPaymentId));
-  
-  return payment;
+  return value;
 }
 
 // ============================================================================
@@ -355,30 +267,43 @@ export async function getProducts(limit = 20, offset = 0) {
     .offset(offset);
 }
 
-export async function createProductVariant(variantData: NewProductVariant) {
-  const [variant] = await db
-    .insert(productVariants)
-    .values(variantData)
-    .returning();
-  
-  return variant;
-}
-
-export async function getProductVariantById(variantId: string) {
-  const [variant] = await db
-    .select()
-    .from(productVariants)
-    .where(eq(productVariants.id, variantId));
-  
-  return variant;
-}
-
-export async function getProductVariantsByProductId(productId: string) {
+export async function getProductsByCategory(category: string, limit = 20, offset = 0) {
   return await db
     .select()
-    .from(productVariants)
-    .where(eq(productVariants.productId, productId))
-    .orderBy(asc(productVariants.name));
+    .from(products)
+    .where(eq(products.category, category))
+    .orderBy(desc(products.createdAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function searchProducts(query: string, limit = 20, offset = 0) {
+  return await db
+    .select()
+    .from(products)
+    .where(sql`${products.name} ILIKE ${`%${query}%`} OR ${products.description} ILIKE ${`%${query}%`}`)
+    .orderBy(desc(products.createdAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function updateProduct(productId: string, productData: Partial<NewProduct>) {
+  const [product] = await db
+    .update(products)
+    .set({ 
+      ...productData, 
+      updatedAt: new Date() 
+    })
+    .where(eq(products.id, productId))
+    .returning();
+  
+  return product;
+}
+
+export async function deleteProduct(productId: string) {
+  await db
+    .delete(products)
+    .where(eq(products.id, productId));
 }
 
 // ============================================================================
@@ -391,17 +316,19 @@ export async function generateOrderNumber(): Promise<string> {
   return `ORD-${timestamp}-${random}`;
 }
 
-export async function checkProductStock(productId: string, variantId?: string, quantity = 1): Promise<boolean> {
-  if (variantId) {
-    const variant = await getProductVariantById(variantId);
-    return variant ? (variant.inStock ?? false) && quantity <= 999 : false; // Assuming max quantity of 999
+export async function checkProductStock(productId: string, variantName?: string, quantity = 1): Promise<boolean> {
+  const product = await getProductById(productId);
+  if (!product) return false;
+
+  if (variantName && product.variants) {
+    const variant = product.variants.find(v => v.name === variantName);
+    return variant ? (variant.inStock ?? true) && quantity <= 999 : false;
   } else {
-    const product = await getProductById(productId);
-    return product ? (product.inStock ?? false) && quantity <= 999 : false;
+    return (product.inStock ?? true) && quantity <= 999;
   }
 }
 
-export async function getUserWithAddresses(userId: string) {
+export async function getUserWithOrders(userId: string) {
   const user = await db
     .select()
     .from(users)
@@ -410,10 +337,60 @@ export async function getUserWithAddresses(userId: string) {
 
   if (!user.length) return null;
 
-  const userAddresses = await getAddressesByUserId(userId);
+  const userOrders = await getOrdersByUserId(userId);
   
   return {
     ...user[0],
-    addresses: userAddresses,
+    orders: userOrders,
   };
+}
+
+// ============================================================================
+// USER QUERIES (if needed for authentication)
+// ============================================================================
+
+export async function createUser(userData: { email: string; password: string; firstName?: string; lastName?: string; phone?: string }) {
+  const [user] = await db
+    .insert(users)
+    .values(userData)
+    .returning();
+  
+  return user;
+}
+
+export async function getUserById(userId: string) {
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, userId));
+  
+  return user;
+}
+
+export async function getUserByEmail(email: string) {
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email));
+  
+  return user;
+}
+
+export async function updateUser(userId: string, userData: Partial<{ firstName: string; lastName: string; phone: string }>) {
+  const [user] = await db
+    .update(users)
+    .set({ 
+      ...userData, 
+      updatedAt: new Date() 
+    })
+    .where(eq(users.id, userId))
+    .returning();
+  
+  return user;
+}
+
+export async function deleteUser(userId: string) {
+  await db
+    .delete(users)
+    .where(eq(users.id, userId));
 }
