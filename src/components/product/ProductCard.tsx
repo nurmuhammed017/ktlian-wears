@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import AddToCartButton from '@/components/cart/AddToCartButton';
 
 interface ProductCardProps {
   id: string;
@@ -15,18 +16,29 @@ interface ProductCardProps {
   isSoldOut?: boolean;
 }
 
-export default function ProductCard({ name, price, image, category, slug, hasStickerBonus, isSoldOut }: ProductCardProps) {
+export default function ProductCard({ id, name, price, image, category, slug, hasStickerBonus, isSoldOut }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
 
-  const handleAddToCart = async () => {
-    if (isSoldOut) return;
-    
-    setIsLoading(true);
-    // TODO: Implement add to cart functionality
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 1000);
+  // Convert to Product type for cart integration
+  const product = {
+    id,
+    name,
+    price: price.toString(), // Convert to string as per schema
+    images: [image],
+    description: `${name} - ${category}`,
+    category,
+    slug,
+    inStock: !isSoldOut,
+    originalPrice: null,
+    tags: [],
+    rating: null,
+    reviewCount: 0,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    metadata: {
+      hasStickerBonus,
+      slug
+    }
   };
 
   return (
@@ -108,31 +120,10 @@ export default function ProductCard({ name, price, image, category, slug, hasSti
         )}
 
         {/* Add to Cart Button */}
-        <button
-          onClick={handleAddToCart}
-          disabled={isLoading || isSoldOut}
-          className={`w-full py-2 px-4 rounded-md font-medium transition-colors ${
-            isSoldOut
-              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              : isLoading
-              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              : 'bg-gray-900 text-white hover:bg-gray-800'
-          }`}
-        >
-          {isSoldOut ? (
-            'Sold Out'
-          ) : isLoading ? (
-            <div className="flex items-center justify-center">
-              <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              Adding...
-            </div>
-          ) : (
-            'Add to Cart'
-          )}
-        </button>
+        <AddToCartButton 
+          product={product}
+          className="w-full"
+        />
       </div>
     </div>
   );

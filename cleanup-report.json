@@ -1,0 +1,27 @@
+{
+  "timestamp": "2025-08-19T10:19:47.150Z",
+  "directoriesChecked": [
+    "src",
+    "public",
+    "scripts"
+  ],
+  "cleanupTargets": [
+    "*.tmp",
+    "*.log",
+    ".DS_Store",
+    "Thumbs.db",
+    ".next/cache",
+    "node_modules/.cache",
+    ".vscode/settings.json",
+    ".idea",
+    "**/.DS_Store",
+    "**/Thumbs.db"
+  ],
+  "recommendations": [
+    "Consider removing old account page if profile page is preferred",
+    "Move test files to dedicated tests directory",
+    "Review and remove any unused imports",
+    "Check for duplicate type definitions",
+    "Ensure all components have proper TypeScript types"
+  ]
+}
