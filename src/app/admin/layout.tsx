@@ -30,40 +30,42 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
       console.log('✅ [ADMIN-LAYOUT] User found in context, checking admin role...');
 
-      try {
-        console.log('🌐 [ADMIN-LAYOUT] Calling /api/auth/profile...');
-        const response = await fetch('/api/auth/profile');
-        console.log('🌐 [ADMIN-LAYOUT] Profile API response status:', response.status);
+      // Temporary fix: Check user role from context instead of API
+      // Since login works but profile API is causing 500 errors
+      console.log('🔍 [ADMIN-LAYOUT] Checking user role from context...');
+      console.log('🔍 [ADMIN-LAYOUT] User object:', user);
+      
+      // Check if user has admin role (user should have role from login)
+      const userRole = (user as { role?: string })?.role;
+      console.log('🔍 [ADMIN-LAYOUT] User role from context:', userRole);
+      
+      if (userRole === 'admin' || userRole === 'super_admin') {
+        console.log('🎉 [ADMIN-LAYOUT] User has admin role in context! Setting isAdmin=true');
+        setIsAdmin(true);
+      } else {
+        console.log('❌ [ADMIN-LAYOUT] User role in context is not admin:', userRole);
+        console.log('🔄 [ADMIN-LAYOUT] Trying profile API as fallback...');
         
-        const data = await response.json();
-        console.log('🌐 [ADMIN-LAYOUT] Profile API response data:', data);
+        try {
+          const response = await fetch('/api/auth/profile');
+          console.log('🌐 [ADMIN-LAYOUT] Profile API response status:', response.status);
+          
+          const data = await response.json();
+          console.log('🌐 [ADMIN-LAYOUT] Profile API response data:', data);
 
-        if (data.success && data.user) {
-          const userData = data.user;
-          console.log('✅ [ADMIN-LAYOUT] Profile API success, user data:', userData);
-          console.log('✅ [ADMIN-LAYOUT] User role:', userData.role);
-
-          if (userData.role === 'admin' || userData.role === 'super_admin') {
-            console.log('🎉 [ADMIN-LAYOUT] User is admin! Setting isAdmin=true');
+          if (data.success && data.user && (data.user.role === 'admin' || data.user.role === 'super_admin')) {
+            console.log('🎉 [ADMIN-LAYOUT] Profile API confirms admin role! Setting isAdmin=true');
             setIsAdmin(true);
           } else {
-            console.log('❌ [ADMIN-LAYOUT] User is not admin, role:', userData.role);
-            console.log('❌ [ADMIN-LAYOUT] Redirecting to access denied');
+            console.log('❌ [ADMIN-LAYOUT] User is not admin, redirecting to access denied');
             router.replace('/access-denied?reason=admin_required');
             return;
           }
-        } else {
-          console.log('❌ [ADMIN-LAYOUT] Profile API failed or no user data');
-          console.log('❌ [ADMIN-LAYOUT] Response:', data);
-          console.log('❌ [ADMIN-LAYOUT] Redirecting to login');
-          router.replace('/login?error=auth_error');
+        } catch (error) {
+          console.error('❌ [ADMIN-LAYOUT] Profile API failed, assuming not admin:', error);
+          router.replace('/access-denied?reason=admin_required');
           return;
         }
-      } catch (error) {
-        console.error('❌ [ADMIN-LAYOUT] Error checking admin access:', error);
-        console.log('❌ [ADMIN-LAYOUT] Redirecting to login due to error');
-        router.replace('/login?error=auth_error');
-        return;
       }
 
       console.log('✅ [ADMIN-LAYOUT] Admin access check complete, setting isCheckingAuth=false');

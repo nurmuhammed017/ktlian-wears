@@ -48,12 +48,13 @@ export async function POST(request: NextRequest) {
     // Create new session
     const { token } = await createUserSession(user);
     
-    // Create response without sensitive data
+    // Create response without sensitive data but include role
     const userResponse = {
       id: user.id,
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
+      role: user.role,  // Include role for admin checking
       createdAt: user.createdAt
     };
     
