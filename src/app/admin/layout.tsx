@@ -19,38 +19,54 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   useEffect(() => {
     async function checkAdminAccess() {
+      console.log('🔍 [ADMIN-LAYOUT] Starting admin access check...');
+      console.log('🔍 [ADMIN-LAYOUT] User from context:', user);
+      
       if (!user) {
-        // User not logged in - redirect to login
+        console.log('❌ [ADMIN-LAYOUT] No user in context - redirecting to login');
         router.replace('/login?returnUrl=/admin&error=auth_required');
         return;
       }
 
+      console.log('✅ [ADMIN-LAYOUT] User found in context, checking admin role...');
+
       try {
-        // Check if user has admin role
+        console.log('🌐 [ADMIN-LAYOUT] Calling /api/auth/profile...');
         const response = await fetch('/api/auth/profile');
+        console.log('🌐 [ADMIN-LAYOUT] Profile API response status:', response.status);
+        
         const data = await response.json();
+        console.log('🌐 [ADMIN-LAYOUT] Profile API response data:', data);
 
         if (data.success && data.user) {
           const userData = data.user;
+          console.log('✅ [ADMIN-LAYOUT] Profile API success, user data:', userData);
+          console.log('✅ [ADMIN-LAYOUT] User role:', userData.role);
 
           if (userData.role === 'admin' || userData.role === 'super_admin') {
+            console.log('🎉 [ADMIN-LAYOUT] User is admin! Setting isAdmin=true');
             setIsAdmin(true);
           } else {
-            // User is not admin - redirect to access denied
+            console.log('❌ [ADMIN-LAYOUT] User is not admin, role:', userData.role);
+            console.log('❌ [ADMIN-LAYOUT] Redirecting to access denied');
             router.replace('/access-denied?reason=admin_required');
             return;
           }
         } else {
-          // Error getting user data - redirect to login
+          console.log('❌ [ADMIN-LAYOUT] Profile API failed or no user data');
+          console.log('❌ [ADMIN-LAYOUT] Response:', data);
+          console.log('❌ [ADMIN-LAYOUT] Redirecting to login');
           router.replace('/login?error=auth_error');
           return;
         }
       } catch (error) {
-        console.error('Error checking admin access:', error);
+        console.error('❌ [ADMIN-LAYOUT] Error checking admin access:', error);
+        console.log('❌ [ADMIN-LAYOUT] Redirecting to login due to error');
         router.replace('/login?error=auth_error');
         return;
       }
 
+      console.log('✅ [ADMIN-LAYOUT] Admin access check complete, setting isCheckingAuth=false');
       setIsCheckingAuth(false);
     }
 

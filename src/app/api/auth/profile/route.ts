@@ -5,37 +5,43 @@ import { updateProfileSchema } from '@/lib/auth/validation';
 
 // GET - Get current user profile
 export async function GET() {
+  console.log('🔍 [PROFILE-API] Starting profile request...');
   try {
     // Get current authenticated user
+    console.log('🔍 [PROFILE-API] Getting current user...');
     const user = await getCurrentUser();
+    console.log('🔍 [PROFILE-API] Current user result:', user);
     
     if (!user) {
+      console.log('❌ [PROFILE-API] No user found, returning 401');
       return NextResponse.json(
-        { error: 'Unauthorized' },
+        { success: false, error: 'Unauthorized' },
         { status: 401 }
       );
     }
     
-    // Return user data without sensitive information
+    // Return user data without sensitive information but include role
     const userResponse = {
       id: user.id,
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
+      role: user.role,  // Include role for admin checking
       createdAt: user.createdAt,
       updatedAt: user.updatedAt
     };
     
+    console.log('✅ [PROFILE-API] Returning user data:', userResponse);
     return NextResponse.json(
-      { user: userResponse },
+      { success: true, user: userResponse },
       { status: 200 }
     );
     
   } catch (error) {
-    console.error('Get profile error:', error);
+    console.error('❌ [PROFILE-API] Get profile error:', error);
     
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

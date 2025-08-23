@@ -168,16 +168,26 @@ export function clearSessionCookie(): void {
  * @returns Promise<User | null> - The authenticated user or null if not authenticated
  */
 export async function getCurrentUser(): Promise<User | null> {
+  console.log('🔍 [SESSION] Getting current user...');
   try {
+    console.log('🔍 [SESSION] Getting session token...');
     const token = getSessionToken();
+    console.log('🔍 [SESSION] Session token:', token ? `${token.substring(0, 20)}...` : 'null');
+    
     if (!token) {
+      console.log('❌ [SESSION] No token found, returning null');
       return null;
     }
 
+    console.log('🔍 [SESSION] Validating session...');
     const sessionData = await validateSession(token);
-    return sessionData?.user || null;
+    console.log('🔍 [SESSION] Session validation result:', sessionData);
+    
+    const user = sessionData?.user || null;
+    console.log('✅ [SESSION] Returning user:', user);
+    return user;
   } catch (error) {
-    console.error('Error getting current user:', error);
+    console.error('❌ [SESSION] Error getting current user:', error);
     return null;
   }
 }
