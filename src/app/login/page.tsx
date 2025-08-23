@@ -1,14 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { validateEmail } from '@/lib/auth/validation';
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login } = useAuth();
   const { showSuccess, showError } = useToast();
   
@@ -20,6 +21,48 @@ export default function LoginPage() {
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [authMessage, setAuthMessage] = useState<{ type: 'error' | 'info', text: string } | null>(null);
+
+  // Handle URL parameters for admin redirects
+  useEffect(() => {
+    const error = searchParams.get('error');
+    const returnUrl = searchParams.get('returnUrl');
+
+    if (error) {
+      switch (error) {
+        case 'auth_required':
+          setAuthMessage({
+            type: 'info',
+            text: 'Please log in to access the admin area.'
+          });
+          break;
+        case 'invalid_token':
+          setAuthMessage({
+            type: 'error',
+            text: 'Your session has expired. Please log in again.'
+          });
+          break;
+        case 'auth_error':
+          setAuthMessage({
+            type: 'error',
+            text: 'Authentication error. Please try logging in again.'
+          });
+          break;
+        default:
+          setAuthMessage({
+            type: 'error',
+            text: 'Authentication required. Please log in.'
+          });
+      }
+    }
+
+    if (returnUrl && returnUrl.startsWith('/admin')) {
+      setAuthMessage({
+        type: 'info',
+        text: 'Admin access required. Please log in with your admin account.'
+      });
+    }
+  }, [searchParams]);
 
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
@@ -58,7 +101,16 @@ export default function LoginPage() {
       
       if (result.success) {
         showSuccess('Login successful', 'Welcome back!');
-        router.push('/'); // Redirect to home page
+        
+        // Check if there's a return URL (for admin redirects)
+        const returnUrl = searchParams.get('returnUrl');
+        if (returnUrl && returnUrl.startsWith('/admin')) {
+          // Redirect to the admin page they were trying to access
+          router.push(returnUrl);
+        } else {
+          // Normal redirect to home page
+          router.push('/');
+        }
       } else {
         showError('Login failed', result.error || 'Please check your credentials');
         setErrors({ general: result.error || 'Login failed' });
@@ -95,6 +147,17 @@ export default function LoginPage() {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
           <form className="space-y-6" onSubmit={handleSubmit}>
+            {/* Auth Message (from URL params) */}
+            {authMessage && (
+              <div className={`px-4 py-3 rounded-md border ${
+                authMessage.type === 'error' 
+                  ? 'bg-red-50 border-red-200 text-red-700'
+                  : 'bg-blue-50 border-blue-200 text-blue-700'
+              }`}>
+                {authMessage.text}
+              </div>
+            )}
+
             {/* General Error */}
             {errors.general && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md">

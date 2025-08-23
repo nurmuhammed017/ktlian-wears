@@ -118,6 +118,9 @@ export interface TaxRate {
   description: string;
 }
 
+// User role types
+export type UserRole = 'customer' | 'admin' | 'super_admin';
+
 // Order status types
 export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
 

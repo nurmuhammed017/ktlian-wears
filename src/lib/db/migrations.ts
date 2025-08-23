@@ -288,11 +288,46 @@ export async function seedSampleProducts() {
   }
 }
 
+// Add role column to users table
+async function addRoleToUsers() {
+  console.log('Checking if role column exists in users table...');
+  
+  try {
+    // Check if role column already exists
+    const result = await db.execute(`
+      SELECT column_name 
+      FROM information_schema.columns 
+      WHERE table_name = 'users' AND column_name = 'role';
+    `);
+    
+    if (result.rows.length === 0) {
+      console.log('Adding role column to users table...');
+      await db.execute(`
+        ALTER TABLE users 
+        ADD COLUMN role VARCHAR(20) DEFAULT 'customer' NOT NULL;
+      `);
+      
+      // Create index for better performance
+      await db.execute(`
+        CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
+      `);
+      
+      console.log('✓ Role column added to users table');
+    } else {
+      console.log('✓ Role column already exists in users table');
+    }
+  } catch (error) {
+    console.error('Error adding role column to users table:', error);
+    throw error;
+  }
+}
+
 // Main migration function
 export async function runAllMigrations() {
   try {
     await runMigrations();
     await addPhoneToUsers();
+    await addRoleToUsers();
     await seedSampleProducts();
     console.log('All database setup completed! 🚀');
   } catch (error) {

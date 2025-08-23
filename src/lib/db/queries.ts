@@ -376,7 +376,7 @@ export async function getUserByEmail(email: string) {
   return user;
 }
 
-export async function updateUser(userId: string, userData: Partial<{ firstName: string; lastName: string; phone: string }>) {
+export async function updateUser(userId: string, userData: Partial<{ firstName: string; lastName: string; phone: string; role: string }>) {
   const [user] = await db
     .update(users)
     .set({ 
@@ -406,4 +406,54 @@ export async function deleteUser(userId: string) {
   await db
     .delete(users)
     .where(eq(users.id, userId));
+}
+
+// Role-related functions
+export async function updateUserRole(userId: string, role: 'customer' | 'admin' | 'super_admin') {
+  const [user] = await db
+    .update(users)
+    .set({ 
+      role,
+      updatedAt: new Date() 
+    })
+    .where(eq(users.id, userId))
+    .returning();
+  
+  return user;
+}
+
+export async function getUsersByRole(role: 'customer' | 'admin' | 'super_admin', limit = 20, offset = 0) {
+  return await db
+    .select()
+    .from(users)
+    .where(eq(users.role, role))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function isUserAdmin(userId: string): Promise<boolean> {
+  const [user] = await db
+    .select({ role: users.role })
+    .from(users)
+    .where(eq(users.id, userId));
+  
+  return user?.role === 'admin' || user?.role === 'super_admin';
+}
+
+export async function isUserAdminByEmail(email: string): Promise<boolean> {
+  const [user] = await db
+    .select({ role: users.role })
+    .from(users)
+    .where(eq(users.email, email));
+  
+  return user?.role === 'admin' || user?.role === 'super_admin';
+}
+
+export async function getAdminUsers(limit = 20, offset = 0) {
+  return await db
+    .select()
+    .from(users)
+    .where(sql`${users.role} IN ('admin', 'super_admin')`)
+    .limit(limit)
+    .offset(offset);
 }
