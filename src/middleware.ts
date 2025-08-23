@@ -10,51 +10,15 @@ import { verifyToken } from '@/lib/auth/jwt';
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Only protect /admin routes
-  if (!pathname.startsWith('/admin')) {
-    return NextResponse.next();
+  // Temporarily disable middleware authentication due to Edge Runtime limitations
+  // Authentication is handled at the page level in admin/layout.tsx
+  
+  // Only log admin route access for debugging
+  if (pathname.startsWith('/admin')) {
+    console.log('Admin route accessed:', pathname);
   }
 
-  try {
-    // Get auth token from cookies
-    const token = request.cookies.get('auth_token')?.value;
-
-    if (!token) {
-      // No token - redirect to login with return URL
-      const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('returnUrl', pathname);
-      loginUrl.searchParams.set('error', 'auth_required');
-      return NextResponse.redirect(loginUrl);
-    }
-
-    // Verify JWT token
-    const payload = verifyToken(token);
-    if (!payload || typeof payload.userId !== 'string') {
-      // Invalid token - redirect to login
-      const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('returnUrl', pathname);
-      loginUrl.searchParams.set('error', 'invalid_token');
-      return NextResponse.redirect(loginUrl);
-    }
-
-    // Token is valid - allow access
-    // Admin role checking will be done in the actual admin pages/API routes
-    const response = NextResponse.next();
-    
-    // Add user ID to headers for use in API routes
-    response.headers.set('X-User-Id', payload.userId);
-    
-    return response;
-
-  } catch (error) {
-    console.error('Middleware error:', error);
-    
-    // On error, redirect to login
-    const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('returnUrl', pathname);
-    loginUrl.searchParams.set('error', 'auth_error');
-    return NextResponse.redirect(loginUrl);
-  }
+  return NextResponse.next();
 }
 
 /**
@@ -62,10 +26,8 @@ export async function middleware(request: NextRequest) {
  */
 export const config = {
   matcher: [
-    // Match all admin routes
+    // Only match admin routes for now
     '/admin/:path*',
-    // Exclude static files and API routes that don't need protection
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
   ],
 };
 
