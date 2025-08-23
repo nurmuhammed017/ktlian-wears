@@ -1,162 +1,10 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import ProductCard from '@/components/product/ProductCard';
+import { useProducts } from '@/hooks/useProducts';
 
-// Mock data - Exact products from the image
-const allProducts = [
-  {
-    id: '1',
-    name: 'Abi Said Yes Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/1.png', // White t-shirt with "abi yes" in blue text
-    category: 'T-Shirts',
-    slug: 'abi-said-yes-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '2',
-    name: 'Abla Said Yes Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/2.png', // White t-shirt with "abla said" in red text
-    category: 'T-Shirts',
-    slug: 'abla-said-yes-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '3',
-    name: 'BIL Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/3.png', // White t-shirt with ".bil." in black text
-    category: 'T-Shirts',
-    slug: 'bil-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '4',
-    name: 'bilest.92 Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/4.png', // Black t-shirt with "BILIM INNOVATION EST. 1992" logo
-    category: 'T-Shirts',
-    slug: 'bilest-92-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '5',
-    name: 'Bilim Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/1.png', // White t-shirt with "BILIM" in blue text
-    category: 'T-Shirts',
-    slug: 'bilim-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '6',
-    name: 'Born Ktlian Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/2.png', // White t-shirt with "KTLIAN" in black text
-    category: 'T-Shirts',
-    slug: 'born-ktlian-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '7',
-    name: 'Green BILIM T-shirt',
-    price: 24.99,
-    image: '/assets/3.png', // Dark green t-shirt with "BILIM" in yellow text
-    category: 'T-Shirts',
-    slug: 'green-bilim-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '8',
-    name: 'Key To Life Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/4.png', // White t-shirt with "KEY TO LIFE" in black text
-    category: 'T-Shirts',
-    slug: 'key-to-life-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '9',
-    name: 'Lyceum Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/1.png', // White t-shirt with "Lyceum" in purple text
-    category: 'T-Shirts',
-    slug: 'lyceum-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '10',
-    name: 'Premium Sticker Pack',
-    price: 2.70,
-    image: '/assets/2.png', // Sticker pack with "HAYIRLISI", "BIL", "LYCEUM", "KTL", "BILIM"
-    category: 'Stickers',
-    slug: 'premium-sticker-pack',
-    hasStickerBonus: false,
-    isSoldOut: true
-  },
-  {
-    id: '11',
-    name: 'Premium Sticker Pack2',
-    price: 2.00,
-    image: '/assets/3.png', // Sticker pack with globe, "proud to be ktlian", "KTL Vibes", barcode
-    category: 'Stickers',
-    slug: 'premium-sticker-pack2',
-    hasStickerBonus: false,
-    isSoldOut: true
-  },
-  {
-    id: '12',
-    name: 'Sticker Pack Abi edition. Buy One T-shirt, get one StickerPack FOR FREE!',
-    price: 0.00,
-    image: '/assets/4.png', // Sticker pack with "abi said yes" and other phrases
-    category: 'Stickers',
-    slug: 'sticker-pack-abi-edition',
-    hasStickerBonus: false,
-    isSoldOut: true
-  },
-  {
-    id: '13',
-    name: 'Sticker Pack Abla edition. Buy One T-shirt, get one StickerPack FOR FREE!',
-    price: 0.00,
-    image: '/assets/1.png', // Sticker pack with "abla said yes" and other phrases
-    category: 'Stickers',
-    slug: 'sticker-pack-abla-edition',
-    hasStickerBonus: false,
-    isSoldOut: true
-  },
-  {
-    id: '14',
-    name: 'Zhuregimde KTL Black',
-    price: 24.99,
-    image: '/assets/2.png', // Young man wearing black t-shirt with white graphic
-    category: 'T-Shirts',
-    slug: 'zhuregimde-ktl-black',
-    hasStickerBonus: true,
-    isSoldOut: false
-  },
-  {
-    id: '15',
-    name: 'Zhuregimde KTL White',
-    price: 24.99,
-    image: '/assets/3.png', // Young man wearing white t-shirt with black graphic
-    category: 'T-Shirts',
-    slug: 'zhuregimde-ktl-white',
-    hasStickerBonus: true,
-    isSoldOut: false
-  }
-];
-
+// Categories and price ranges for filtering
 const categories = ['All', 'T-Shirts', 'Stickers'];
 const priceRanges = [
   { label: 'Under $25', min: 0, max: 25 },
@@ -170,6 +18,70 @@ export default function ProductsPage() {
   const [selectedPriceRanges, setSelectedPriceRanges] = useState<number[]>([]);
   const [sortBy, setSortBy] = useState('featured');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+
+  // Convert local filters to API filters
+  const apiFilters = useMemo(() => {
+    const category = selectedCategories.includes('All') ? undefined : selectedCategories[0];
+    
+    let minPrice: number | undefined;
+    let maxPrice: number | undefined;
+    
+    if (selectedPriceRanges.length > 0) {
+      // Find the minimum of all selected ranges
+      minPrice = Math.min(...selectedPriceRanges.map(i => priceRanges[i].min));
+      // Find the maximum of all selected ranges (excluding Infinity)
+      const maxValues = selectedPriceRanges.map(i => priceRanges[i].max).filter(max => max !== Infinity);
+      maxPrice = maxValues.length > 0 ? Math.max(...maxValues) : undefined;
+    }
+
+    // Map sort options to API format
+    let apiSortBy: 'name' | 'price' | 'rating' | 'createdAt' = 'createdAt';
+    let sortOrder: 'asc' | 'desc' = 'desc';
+
+    switch (sortBy) {
+      case 'price-low-high':
+        apiSortBy = 'price';
+        sortOrder = 'asc';
+        break;
+      case 'price-high-low':
+        apiSortBy = 'price';
+        sortOrder = 'desc';
+        break;
+      case 'newest-first':
+        apiSortBy = 'createdAt';
+        sortOrder = 'desc';
+        break;
+      case 'best-selling':
+        apiSortBy = 'rating';
+        sortOrder = 'desc';
+        break;
+      default: // featured
+        apiSortBy = 'createdAt';
+        sortOrder = 'desc';
+    }
+
+    return {
+      category,
+      search: searchQuery || undefined,
+      minPrice,
+      maxPrice,
+      sortBy: apiSortBy,
+      sortOrder,
+      page: currentPage,
+      limit: 20
+    };
+  }, [selectedCategories, selectedPriceRanges, sortBy, searchQuery, currentPage]);
+
+  // Use the products hook
+  const { products, loading, error, pagination, refetch, fetchMore, hasMore } = useProducts(apiFilters);
+
+  // Reset page when filters change
+  useEffect(() => {
+    if (currentPage !== 1) {
+      setCurrentPage(1);
+    }
+  }, [selectedCategories, selectedPriceRanges, sortBy, searchQuery]);
 
   // Handle category selection
   const handleCategoryChange = (category: string) => {
@@ -199,57 +111,33 @@ export default function ProductsPage() {
     });
   };
 
-  // Filter and sort products
-  const filteredProducts = useMemo(() => {
-    let filtered = allProducts;
+  // Clear all filters
+  const clearAllFilters = () => {
+    setSelectedCategories(['All']);
+    setSelectedPriceRanges([]);
+    setSearchQuery('');
+    setSortBy('featured');
+    setCurrentPage(1);
+  };
 
-    // Search filter
-    if (searchQuery) {
-      filtered = filtered.filter(product =>
-        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.category.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+  // Handle pagination
+  const handlePageChange = (newPage: number) => {
+    if (pagination && newPage >= 1 && newPage <= pagination.totalPages) {
+      setCurrentPage(newPage);
     }
+  };
 
-    // Category filter
-    if (!selectedCategories.includes('All')) {
-      filtered = filtered.filter(product =>
-        selectedCategories.includes(product.category)
-      );
-    }
-
-    // Price range filter
-    if (selectedPriceRanges.length > 0) {
-      filtered = filtered.filter(product =>
-        selectedPriceRanges.some(rangeIndex => {
-          const range = priceRanges[rangeIndex];
-          return product.price >= range.min && product.price <= range.max;
-        })
-      );
-    }
-
-    // Sort products
-    switch (sortBy) {
-      case 'price-low-high':
-        filtered = [...filtered].sort((a, b) => a.price - b.price);
-        break;
-      case 'price-high-low':
-        filtered = [...filtered].sort((a, b) => b.price - a.price);
-        break;
-      case 'newest-first':
-        filtered = [...filtered].sort((a, b) => parseInt(b.id) - parseInt(a.id));
-        break;
-      case 'best-selling':
-        // Mock sorting - in real app this would be based on sales data
-        filtered = [...filtered].sort((a, b) => (b.isSoldOut ? 0 : 1) - (a.isSoldOut ? 0 : 1));
-        break;
-      default:
-        // Featured - keep original order
-        break;
-    }
-
-    return filtered;
-  }, [selectedCategories, selectedPriceRanges, sortBy, searchQuery]);
+  // Transform API products to match ProductCard props
+  const transformedProducts = products.map(product => ({
+    id: product.id,
+    name: product.name,
+    price: parseFloat(product.price),
+    image: product.images[0] || '/assets/1.png',
+    category: product.category || 'Unknown',
+    slug: product.slug,
+    hasStickerBonus: product.tags.includes('sticker-bonus'),
+    isSoldOut: !product.inStock
+  }));
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -337,25 +225,43 @@ export default function ProductsPage() {
 
               {/* Results count */}
               <div className="mt-6 pt-4 border-t border-gray-200">
+                {loading ? (
+                  <p className="text-sm text-gray-600">Loading products...</p>
+                ) : error ? (
+                  <p className="text-sm text-red-600">Error loading products</p>
+                ) : pagination ? (
                 <p className="text-sm text-gray-600">
-                  Showing {filteredProducts.length} of {allProducts.length} products
+                    Showing {transformedProducts.length} of {pagination.total} products
                 </p>
+                ) : (
+                  <p className="text-sm text-gray-600">No products found</p>
+                )}
               </div>
             </div>
           </div>
 
           {/* Products Grid */}
           <div className="flex-1">
-            {filteredProducts.length === 0 ? (
+            {loading ? (
+              <div className="text-center py-12">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <p className="mt-4 text-gray-500 text-lg">Loading products...</p>
+              </div>
+            ) : error ? (
+              <div className="text-center py-12">
+                <p className="text-red-500 text-lg mb-4">Error loading products: {error}</p>
+                <button
+                  onClick={refetch}
+                  className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors"
+                >
+                  Try Again
+                </button>
+              </div>
+            ) : transformedProducts.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-gray-500 text-lg">No products found matching your filters.</p>
                 <button
-                  onClick={() => {
-                    setSelectedCategories(['All']);
-                    setSelectedPriceRanges([]);
-                    setSearchQuery('');
-                    setSortBy('featured');
-                  }}
+                  onClick={clearAllFilters}
                   className="mt-4 px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors"
                 >
                   Clear All Filters
@@ -364,7 +270,7 @@ export default function ProductsPage() {
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-                  {filteredProducts.map((product) => (
+                  {transformedProducts.map((product) => (
                     <ProductCard
                       key={product.id}
                       id={product.id}
@@ -380,19 +286,54 @@ export default function ProductsPage() {
                 </div>
 
                 {/* Pagination */}
+                {pagination && pagination.totalPages > 1 && (
                 <div className="mt-12 flex justify-center">
                   <nav className="flex items-center space-x-2">
-                    <button className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                      <button 
+                        onClick={() => handlePageChange(pagination.page - 1)}
+                        disabled={!pagination.hasPreviousPage}
+                        className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
                       Previous
                     </button>
-                    <button className="px-3 py-2 text-sm font-medium text-white bg-purple-600 border border-purple-600 rounded-md">
-                      1
+                      
+                      {/* Page numbers */}
+                      {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map((pageNum) => (
+                        <button
+                          key={pageNum}
+                          onClick={() => handlePageChange(pageNum)}
+                          className={`px-3 py-2 text-sm font-medium rounded-md ${
+                            pageNum === pagination.page
+                              ? 'text-white bg-purple-600 border border-purple-600'
+                              : 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-50'
+                          }`}
+                        >
+                          {pageNum}
                     </button>
-                    <button className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                      ))}
+                      
+                      <button 
+                        onClick={() => handlePageChange(pagination.page + 1)}
+                        disabled={!pagination.hasNextPage}
+                        className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
                       Next
                     </button>
                   </nav>
                 </div>
+                )}
+
+                {/* Load More Button (alternative to pagination) */}
+                {hasMore && (
+                  <div className="mt-8 text-center">
+                    <button
+                      onClick={fetchMore}
+                      className="px-6 py-3 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors"
+                    >
+                      Load More Products
+                    </button>
+                  </div>
+                )}
               </>
             )}
           </div>

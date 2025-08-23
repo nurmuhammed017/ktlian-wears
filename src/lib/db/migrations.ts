@@ -39,6 +39,7 @@ export async function runMigrations() {
         tags JSONB,
         rating DECIMAL(3,2),
         review_count INTEGER DEFAULT 0,
+        variants JSONB DEFAULT '[]',
         created_at TIMESTAMP DEFAULT NOW() NOT NULL,
         updated_at TIMESTAMP DEFAULT NOW() NOT NULL
       );
