@@ -3,11 +3,94 @@
 import { useProductManagement } from '@/hooks/useProductManagement';
 import ProductCard from '../product/ProductCard';
 
+// Mock data - Exact products from the image
+const featuredProducts = [
+  {
+    id: '1',
+    name: 'Abi Said Yes Oversized T-Shirt',
+    price: 24.99,
+    image: '/assets/1.png', // White t-shirt with "abi yes" in blue text
+    category: 'T-Shirts',
+    slug: 'abi-said-yes-oversized-tshirt',
+    hasStickerBonus: true,
+    isSoldOut: true
+  },
+  {
+    id: '2',
+    name: 'Born Ktlian Oversized T-Shirt',
+    price: 24.99,
+    image: '/assets/2.png', // White t-shirt with "KTLIAN" in black text
+    category: 'T-Shirts',
+    slug: 'born-ktlian-oversized-tshirt',
+    hasStickerBonus: true,
+    isSoldOut: true
+  },
+  {
+    id: '3',
+    name: 'Key To Life Oversized T-Shirt',
+    price: 24.99,
+    image: '/assets/3.png', // White t-shirt with "KEY TO LIFE" in black text
+    category: 'T-Shirts',
+    slug: 'key-to-life-oversized-tshirt',
+    hasStickerBonus: true,
+    isSoldOut: true
+  },
+  {
+    id: '4',
+    name: 'Premium Sticker Pack',
+    price: 2.70,
+    image: '/assets/4.png', // Sticker pack with "HAYIRLISI", "BIL", "LYCEUM", "KTL", "BILIM"
+    category: 'Stickers',
+    slug: 'premium-sticker-pack',
+    hasStickerBonus: false,
+    isSoldOut: true
+  },
+  {
+    id: '5',
+    name: 'Zhuregimde KTL Black',
+    price: 24.99,
+    image: '/assets/1.png', // Young man wearing black t-shirt with white graphic
+    category: 'T-Shirts',
+    slug: 'zhuregimde-ktl-black',
+    hasStickerBonus: true,
+    isSoldOut: false
+  },
+  {
+    id: '6',
+    name: 'Zhuregimde KTL White',
+    price: 24.99,
+    image: '/assets/2.png', // Young man wearing white t-shirt with black graphic
+    category: 'T-Shirts',
+    slug: 'zhuregimde-ktl-white',
+    hasStickerBonus: true,
+    isSoldOut: false
+  },
+  {
+    id: '7',
+    name: 'Sticker Pack Abi edition. Buy One T-shirt, get one StickerPack FOR FREE!',
+    price: 0.00,
+    image: '/assets/3.png', // Sticker pack with "abi said yes" and other phrases
+    category: 'Stickers',
+    slug: 'sticker-pack-abi-edition',
+    hasStickerBonus: false,
+    isSoldOut: true
+  },
+  {
+    id: '8',
+    name: 'Sticker Pack Abla edition. Buy One T-shirt, get one StickerPack FOR FREE!',
+    price: 0.00,
+    image: '/assets/4.png', // Sticker pack with "abla said yes" and other phrases
+    category: 'Stickers',
+    slug: 'sticker-pack-abla-edition',
+    hasStickerBonus: false,
+    isSoldOut: true
+  }
+];
+
 export default function FeaturedProducts() {
-  const { products, isLoading } = useProductManagement();
-  
-  // Get first 8 products as featured products
-  const featuredProducts = products.slice(0, 8);
+  // Using static featured products instead of API call for now
+  // const { products, isLoading } = useProductManagement();
+  // const featuredProducts = products.slice(0, 8);
 
   return (
     <section className="py-16 bg-gray-50">
@@ -17,46 +100,37 @@ export default function FeaturedProducts() {
             Featured Products
           </h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Discover our handpicked selection of trending styles and must-have pieces
+            Discover our collection of KTLIAN WEARS t-shirts and sticker packs. T-Shirts include FREE sticker packs!
           </p>
+          <div className="mt-4 inline-flex items-center px-4 py-2 bg-green-100 text-green-800 rounded-full text-sm font-medium">
+            🎉 FREE Sticker Pack with T-Shirts!
+          </div>
         </div>
 
-        {isLoading ? (
-          <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
-            <p className="mt-4 text-gray-600">Loading featured products...</p>
-          </div>
-        ) : featuredProducts.length > 0 ? (
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {featuredProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  id={product.id}
-                  name={product.name}
-                  price={product.price}
-                  originalPrice={product.originalPrice}
-                  image={product.images[0]}
-                  category={product.category}
-                  slug={product.slug}
-                />
-              ))}
-            </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {featuredProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              id={product.id}
+              name={product.name}
+              price={product.price}
+              image={product.image}
+              category={product.category}
+              slug={product.slug}
+              hasStickerBonus={product.hasStickerBonus}
+              isSoldOut={product.isSoldOut}
+            />
+          ))}
+        </div>
 
-            <div className="text-center mt-12">
-              <a
-                href="/products"
-                className="inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-gray-900 hover:bg-gray-800 transition-colors duration-200"
-              >
-                View All Products
-              </a>
-            </div>
-          </>
-        ) : (
-          <div className="text-center py-12">
-            <p className="text-gray-600">No featured products available at the moment.</p>
-          </div>
-        )}
+        <div className="text-center mt-12">
+          <a
+            href="/products"
+            className="inline-flex items-center justify-center px-8 py-2 border border-transparent text-base font-medium rounded-md text-white bg-gray-900 hover:bg-gray-800 transition-colors duration-200"
+          >
+            View All Products
+          </a>
+        </div>
       </div>
     </section>
   );
