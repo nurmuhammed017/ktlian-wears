@@ -70,7 +70,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <LoadingSpinner size="large" />
+          <LoadingSpinner size="xl" />
           <p className="mt-4 text-gray-600">Verifying admin access...</p>
         </div>
       </div>
