@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    
+
     const { email, password, firstName, lastName } = validationResult.data;
     
     // Check if user already exists
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     }
-    
+
     // Validate password strength
     const passwordValidation = validatePasswordStrength(password);
     if (!passwordValidation.isValid) {
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
     });
     
     return response;
-    
+
   } catch (error) {
     console.error('Registration error:', error);
     
@@ -106,4 +106,5 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
+
 }
