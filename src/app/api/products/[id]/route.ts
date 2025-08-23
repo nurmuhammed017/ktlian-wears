@@ -19,7 +19,7 @@ const updateProductSchema = z.object({
     name: z.string(),
     price: z.number().optional(),
     inStock: z.boolean().optional(),
-    attributes: z.record(z.string()).optional()
+    attributes: z.record(z.string(), z.string()).optional()
   })).optional()
 });
 

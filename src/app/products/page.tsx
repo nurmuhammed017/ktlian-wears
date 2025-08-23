@@ -81,7 +81,7 @@ export default function ProductsPage() {
     if (currentPage !== 1) {
       setCurrentPage(1);
     }
-  }, [selectedCategories, selectedPriceRanges, sortBy, searchQuery]);
+  }, [selectedCategories, selectedPriceRanges, sortBy, searchQuery, currentPage]);
 
   // Handle category selection
   const handleCategoryChange = (category: string) => {

@@ -163,6 +163,7 @@ export function useProducts(filters: UseProductsFilters = {}): UseProductsReturn
   // Initial fetch and refetch when filters change
   useEffect(() => {
     fetchProducts(filters);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     filters.category,
     filters.search,
