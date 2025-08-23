@@ -14,11 +14,15 @@ async function testConnection() {
     await db.execute('SELECT COUNT(*) FROM users');
     console.log('✅ Users table exists and is accessible');
     
-    // Test if sessions table exists
-    await db.execute('SELECT COUNT(*) FROM sessions');
-    console.log('✅ Sessions table exists and is accessible');
+    // Test if products table exists  
+    await db.execute('SELECT COUNT(*) FROM products');
+    console.log('✅ Products table exists and is accessible');
     
-    console.log('🎉 Database setup is complete and ready for authentication!');
+    // Test if cart_items table exists
+    await db.execute('SELECT COUNT(*) FROM cart_items');
+    console.log('✅ Cart items table exists and is accessible');
+    
+    console.log('🎉 Database setup is complete and ready for e-commerce!');
     
   } catch (error) {
     console.error('❌ Database connection failed:', error);

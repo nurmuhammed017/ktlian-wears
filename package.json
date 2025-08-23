@@ -12,12 +12,7 @@
     "db:studio": "drizzle-kit studio",
     "db:setup": "tsx --env-file=.env.local src/lib/db/setup.ts",
     "db:test": "tsx --env-file=.env.local src/lib/db/test-connection.ts",
-    "db:seed": "tsx --env-file=.env.local src/lib/db/seed-products.ts",
-    "auth:test": "tsx --env-file=.env.local src/tests/test-auth.ts",
-    "api:test": "tsx --env-file=.env.local src/tests/test-api.ts",
-    "frontend:test": "tsx --env-file=.env.local src/tests/test-frontend.ts",
-    "integration:test": "tsx --env-file=.env.local src/tests/test-integration.ts",
-    "cleanup": "tsx scripts/cleanup.ts"
+    "db:seed": "tsx --env-file=.env.local src/lib/db/seed-products.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",
