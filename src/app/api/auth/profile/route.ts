@@ -5,15 +5,11 @@ import { updateProfileSchema } from '@/lib/auth/validation';
 
 // GET - Get current user profile
 export async function GET() {
-  console.log('🔍 [PROFILE-API] Starting profile request...');
   try {
     // Get current authenticated user
-    console.log('🔍 [PROFILE-API] Getting current user...');
     const user = await getCurrentUser();
-    console.log('🔍 [PROFILE-API] Current user result:', user);
     
     if (!user) {
-      console.log('❌ [PROFILE-API] No user found, returning 401');
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
@@ -31,14 +27,13 @@ export async function GET() {
       updatedAt: user.updatedAt
     };
     
-    console.log('✅ [PROFILE-API] Returning user data:', userResponse);
     return NextResponse.json(
       { success: true, user: userResponse },
       { status: 200 }
     );
     
   } catch (error) {
-    console.error('❌ [PROFILE-API] Get profile error:', error);
+    console.error('Get profile error:', error);
     
     return NextResponse.json(
       { success: false, error: 'Internal server error' },

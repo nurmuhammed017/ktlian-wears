@@ -15,6 +15,7 @@
     "db:seed": "tsx --env-file=.env.local src/lib/db/seed-products.ts"
   },
   "dependencies": {
+    "@headlessui/react": "^2.2.7",
     "@hookform/resolvers": "^5.2.1",
     "@neondatabase/serverless": "^1.0.1",
     "@stripe/react-stripe-js": "^3.9.1",

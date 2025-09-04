@@ -4,7 +4,7 @@ import { getSessionToken, invalidateSession } from '@/lib/auth/session';
 export async function POST() {
   try {
     // Get session token from cookie
-    const token = getSessionToken();
+    const token = await getSessionToken();
     
     if (token) {
       // Invalidate session in database

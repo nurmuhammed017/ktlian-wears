@@ -6,90 +6,6 @@ import Image from 'next/image';
 import { useAuth } from '@/contexts/AuthContext';
 import CartIcon from '@/components/cart/CartIcon';
 
-// Product data for search functionality
-const allProducts = [
-  {
-    id: '1',
-    name: 'Abi Said Yes Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/1.png', // White t-shirt with "abi yes" in blue text
-    category: 'T-Shirts',
-    slug: 'abi-said-yes-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '2',
-    name: 'Abla Said Yes Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/2.png', // White t-shirt with "abla said" in red text
-    category: 'T-Shirts',
-    slug: 'abla-said-yes-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '3',
-    name: 'BIL Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/3.png', // White t-shirt with ".bil." in black text
-    category: 'T-Shirts',
-    slug: 'bil-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '4',
-    name: 'bilest.92 Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/4.png', // Black t-shirt with "BILIM INNOVATION EST. 1992" logo
-    category: 'T-Shirts',
-    slug: 'bilest-92-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '5',
-    name: 'Bilim Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/1.png', // White t-shirt with "BILIM" in blue text
-    category: 'T-Shirts',
-    slug: 'bilim-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '6',
-    name: 'Born Ktlian Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/2.png', // White t-shirt with "KTLIAN" in black text
-    category: 'T-Shirts',
-    slug: 'born-ktlian-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '7',
-    name: 'Green BILIM T-shirt',
-    price: 24.99,
-    image: '/assets/3.png', // Dark green t-shirt with "BILIM" in yellow text
-    category: 'T-Shirts',
-    slug: 'green-bilim-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  },
-  {
-    id: '8',
-    name: 'Key To Life Oversized T-Shirt',
-    price: 24.99,
-    image: '/assets/4.png', // White t-shirt with "KEY TO LIFE" in black text
-    category: 'T-Shirts',
-    slug: 'key-to-life-oversized-tshirt',
-    hasStickerBonus: true,
-    isSoldOut: true
-  }
-];
-
 export default function Header() {
   const { user, logout } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -113,8 +29,8 @@ export default function Header() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Search functionality
-  const handleSearch = (query: string) => {
+  // Search functionality using database API
+  const handleSearch = async (query: string) => {
     setSearchValue(query);
     
     if (query.trim().length === 0) {
@@ -124,20 +40,34 @@ export default function Header() {
 
     setIsSearching(true);
     
-    // Simulate search delay for better UX
-    setTimeout(() => {
-      const results = allProducts.filter(product => {
-        const searchTerm = query.toLowerCase();
-        const productName = product.name.toLowerCase();
-        const productCategory = product.category.toLowerCase();
-        
-        // Check if search term matches product name or category
-        return productName.includes(searchTerm) || productCategory.includes(searchTerm);
-      });
+    try {
+      // Use the search API endpoint
+      const response = await fetch(`/api/products/search?q=${encodeURIComponent(query)}&limit=5`);
+      const data = await response.json();
       
-      setSearchResults(results);
+      if (data.success && data.data.products) {
+        // Transform API products to match the expected format
+        const results = data.data.products.map((product: any) => ({
+          id: product.id,
+          name: product.name,
+          price: parseFloat(product.price),
+          image: product.images[0] || '/assets/1.png',
+          category: product.category || 'Unknown',
+          slug: product.slug,
+          hasStickerBonus: product.tags.includes('sticker-bonus'),
+          isSoldOut: !product.inStock
+        }));
+        
+        setSearchResults(results);
+      } else {
+        setSearchResults([]);
+      }
+    } catch (error) {
+      console.error('Search error:', error);
+      setSearchResults([]);
+    } finally {
       setIsSearching(false);
-    }, 300);
+    }
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -305,9 +235,24 @@ export default function Header() {
                     >
                       Profile
                     </Link>
+                    {/* Admin Panel Link - Only show for admin users */}
+                    {(user?.role === 'admin' || user?.role === 'super_admin') && (
+                      <Link
+                        href="/admin"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 border-t border-gray-100"
+                      >
+                        <div className="flex items-center space-x-2">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.5 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                          <span>Admin Panel</span>
+                        </div>
+                      </Link>
+                    )}
                     <button
                       onClick={logout}
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 border-t border-gray-100"
                     >
                       Sign Out
                     </button>

@@ -39,55 +39,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const checkAuthStatus = async () => {
-    console.log('🔍 [AUTH-CONTEXT] Starting auth status check...');
     try {
-      console.log('🌐 [AUTH-CONTEXT] Calling /api/auth/profile...');
       const response = await fetch('/api/auth/profile');
-      console.log('🌐 [AUTH-CONTEXT] Profile response status:', response.status);
       
       if (response.ok) {
         const data = await response.json();
-        console.log('✅ [AUTH-CONTEXT] Profile response data:', data);
-        console.log('✅ [AUTH-CONTEXT] Setting user in context:', data.user);
         setUser(data.user);
       } else {
-        console.log('❌ [AUTH-CONTEXT] Profile response not ok, setting user to null');
         setUser(null);
       }
     } catch (error) {
-      console.error('❌ [AUTH-CONTEXT] Auth check failed:', error);
+      console.error('Auth check failed:', error);
       setUser(null);
     } finally {
-      console.log('✅ [AUTH-CONTEXT] Auth check complete, setting loading=false');
       setLoading(false);
     }
   };
 
   const login = async (email: string, password: string) => {
-    console.log('🔍 [AUTH-CONTEXT] Starting login process...');
-    console.log('🔍 [AUTH-CONTEXT] Email:', email);
     try {
-      console.log('🌐 [AUTH-CONTEXT] Calling /api/auth/login...');
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
 
-      console.log('🌐 [AUTH-CONTEXT] Login response status:', response.status);
       const data = await response.json();
-      console.log('🌐 [AUTH-CONTEXT] Login response data:', data);
 
       if (response.ok) {
-        console.log('✅ [AUTH-CONTEXT] Login successful, setting user:', data.user);
         setUser(data.user);
         return { success: true };
       } else {
-        console.log('❌ [AUTH-CONTEXT] Login failed:', data.error);
         return { success: false, error: data.error || 'Login failed' };
       }
     } catch (error) {
-      console.error('❌ [AUTH-CONTEXT] Login error:', error);
+      console.error('Login error:', error);
       return { success: false, error: 'Network error' };
     }
   };

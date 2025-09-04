@@ -129,38 +129,28 @@ export function setSessionCookie(token: string): void {
  * Get session token from cookie
  * @returns string | null - The session token or null if not found
  */
-export function getSessionToken(): string | null {
-  // Temporarily disabled for deployment
-  return null;
-  
-  /*
+export async function getSessionToken(): Promise<string | null> {
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME);
     return token?.value || null;
   } catch (error) {
     console.error('Error getting session token:', error);
     return null;
   }
-  */
 }
 
 /**
  * Clear session cookie
  */
-export function clearSessionCookie(): void {
-  // Temporarily disabled for deployment
-  console.log('Clearing session cookie (disabled)');
-  
-  /*
+export async function clearSessionCookie(): Promise<void> {
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     cookieStore.delete(SESSION_COOKIE_NAME);
   } catch (error) {
     console.error('Error clearing session cookie:', error);
     throw new Error('Failed to clear session cookie');
   }
-  */
 }
 
 /**
@@ -168,26 +158,17 @@ export function clearSessionCookie(): void {
  * @returns Promise<User | null> - The authenticated user or null if not authenticated
  */
 export async function getCurrentUser(): Promise<User | null> {
-  console.log('🔍 [SESSION] Getting current user...');
   try {
-    console.log('🔍 [SESSION] Getting session token...');
-    const token = getSessionToken();
-    console.log('🔍 [SESSION] Session token:', token ? `${token.substring(0, 20)}...` : 'null');
+    const token = await getSessionToken();
     
     if (!token) {
-      console.log('❌ [SESSION] No token found, returning null');
       return null;
     }
 
-    console.log('🔍 [SESSION] Validating session...');
     const sessionData = await validateSession(token);
-    console.log('🔍 [SESSION] Session validation result:', sessionData);
-    
-    const user = sessionData?.user || null;
-    console.log('✅ [SESSION] Returning user:', user);
-    return user;
+    return sessionData?.user || null;
   } catch (error) {
-    console.error('❌ [SESSION] Error getting current user:', error);
+    console.error('Error getting current user:', error);
     return null;
   }
 }

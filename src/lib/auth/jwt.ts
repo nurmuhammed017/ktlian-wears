@@ -1,5 +1,4 @@
-import jwt from 'jsonwebtoken';
-import 'dotenv/config';
+import jwt, { SignOptions } from 'jsonwebtoken';
 
 // JWT Configuration
 const JWT_SECRET = process.env.JWT_SECRET || 'default-secret-key-change-in-production';
@@ -19,26 +18,19 @@ export interface JWTPayload {
  * @returns string - The generated JWT token
  */
 export function generateToken(payload: { userId: string; email: string }): string {
-  // Temporarily disabled for deployment
-  return 'temp-token-' + payload.userId;
-  
-  /*
   try {
-    const token = jwt.sign(
-      payload,
-      JWT_SECRET,
-      { 
-        expiresIn: JWT_EXPIRES_IN as string,
-        issuer: 'ktlian-wears',
-        audience: 'ktlian-wears-users'
-      }
-    );
+    const options: SignOptions = {
+      expiresIn: '7d',
+      issuer: 'ktlian-wears',
+      audience: 'ktlian-wears-users'
+    };
+    
+    const token = jwt.sign(payload, JWT_SECRET as string, options);
     return token;
   } catch (error) {
     console.error('Error generating JWT token:', error);
     throw new Error('Failed to generate token');
   }
-  */
 }
 
 /**
@@ -47,16 +39,8 @@ export function generateToken(payload: { userId: string; email: string }): strin
  * @returns JWTPayload - The decoded token payload
  */
 export function verifyToken(token: string): JWTPayload {
-  // Temporarily disabled for deployment
-  const userId = token.replace('temp-token-', '');
-  return {
-    userId,
-    email: 'temp@example.com'
-  };
-  
-  /*
   try {
-    const decoded = jwt.verify(token, JWT_SECRET, {
+    const decoded = jwt.verify(token, JWT_SECRET as string, {
       issuer: 'ktlian-wears',
       audience: 'ktlian-wears-users'
     }) as JWTPayload;
@@ -72,7 +56,6 @@ export function verifyToken(token: string): JWTPayload {
       throw new Error('Token verification failed');
     }
   }
-  */
 }
 
 /**
