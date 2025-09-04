@@ -187,4 +187,19 @@ export interface Collection {
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface ProductFormData {
+  name: string;
+  description: string;
+  price: number;
+  originalPrice?: number;
+  images: string[];
+  category: string;
+  slug: string;
+  inStock: boolean;
+  variants?: ProductVariant[];
+  tags: string[];
+  rating?: number;
+  reviewCount?: number;
 } 

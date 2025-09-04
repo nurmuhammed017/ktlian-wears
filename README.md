@@ -7,6 +7,7 @@ A modern e-commerce website built with Next.js 15, TypeScript, and Tailwind CSS.
 - **Modern Design**: Clean, responsive design with Tailwind CSS
 - **Product Catalog**: Browse products with filtering and search
 - **Shopping Cart**: Persistent cart with localStorage
+
 - **User Authentication**: Account management and order history
 - **Responsive Layout**: Mobile-first design approach
 - **TypeScript**: Full type safety throughout the application
@@ -57,7 +58,7 @@ src/
 1. Clone the repository:
 
 ```bash
-git clone https://gitlab.com/dias-jaqsylyq/ktlian-wears.git
+git clone https://github.com/dias-jaqsylyq/ktlian-wears.git
 cd ktlian-wears
 ```
 
