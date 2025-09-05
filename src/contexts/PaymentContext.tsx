@@ -118,6 +118,7 @@ export function PaymentProvider({ children }: { children: React.ReactNode }) {
         },
         body: JSON.stringify({
           orderId,
+          amount,
           paymentMethodType: 'card',
           savePaymentMethod: false,
         }),

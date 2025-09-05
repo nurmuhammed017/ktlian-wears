@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { useAuth } from '@/contexts/AuthContext';
 import CartIcon from '@/components/cart/CartIcon';
+import { Product } from '@/hooks/useProducts';
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -47,7 +48,7 @@ export default function Header() {
       
       if (data.success && data.data.products) {
         // Transform API products to match the expected format
-        const results = data.data.products.map((product: any) => ({
+        const results = data.data.products.map((product: Product) => ({
           id: product.id,
           name: product.name,
           price: parseFloat(product.price),

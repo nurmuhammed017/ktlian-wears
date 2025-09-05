@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { Product } from '@/hooks/useProducts';
 
 interface ProductsFiltersProps {
@@ -33,12 +33,7 @@ export default function ProductsFilters({ products, onFilterChange, loading }: P
     return () => clearTimeout(timer);
   }, [localFilters.search]);
 
-  // Update parent when debounced search changes
-  useEffect(() => {
-    handleFilterUpdate({ search: searchDebounce });
-  }, [searchDebounce]);
-
-  const handleFilterUpdate = (updates: Partial<typeof localFilters>) => {
+  const handleFilterUpdate = useCallback((updates: Partial<typeof localFilters>) => {
     const newFilters = { ...localFilters, ...updates };
     setLocalFilters(newFilters);
     
@@ -47,8 +42,8 @@ export default function ProductsFilters({ products, onFilterChange, loading }: P
       search: newFilters.search || undefined,
       category: newFilters.category || undefined,
       inStock: newFilters.inStock === '' ? undefined : newFilters.inStock === 'true',
-      sortBy: newFilters.sortBy as any,
-      sortOrder: newFilters.sortOrder as any
+      sortBy: newFilters.sortBy as 'name' | 'price' | 'rating' | 'createdAt',
+      sortOrder: newFilters.sortOrder as 'asc' | 'desc'
     };
 
     // Only update parent for non-search filters (search is handled by debounce)
@@ -58,7 +53,12 @@ export default function ProductsFilters({ products, onFilterChange, loading }: P
       // For search, update parent immediately with debounced value
       onFilterChange({ ...convertedFilters, search: updates.search });
     }
-  };
+  }, [localFilters, onFilterChange]);
+
+  // Update parent when debounced search changes
+  useEffect(() => {
+    handleFilterUpdate({ search: searchDebounce });
+  }, [searchDebounce, handleFilterUpdate]);
 
   const clearFilters = () => {
     const defaultFilters = {
@@ -204,7 +204,7 @@ export default function ProductsFilters({ products, onFilterChange, loading }: P
             <span className="text-sm text-gray-500">Active filters:</span>
             {localFilters.search && (
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-                Search: "{localFilters.search}"
+                Search: &quot;{localFilters.search}&quot;
                 <button
                   onClick={() => setLocalFilters(prev => ({ ...prev, search: '' }))}
                   className="ml-1 inline-flex items-center justify-center h-4 w-4 rounded-full text-purple-400 hover:text-purple-600"

@@ -8,15 +8,13 @@ interface QuickEditFormProps {
   onClose: () => void;
   product: Product | null;
   onSave: (productId: string, updates: Partial<Product>) => Promise<void>;
-  loading?: boolean;
 }
 
 export default function QuickEditForm({ 
   isOpen, 
   onClose, 
   product, 
-  onSave, 
-  loading = false 
+  onSave
 }: QuickEditFormProps) {
   const [formData, setFormData] = useState({
     name: '',

@@ -37,7 +37,7 @@ export function calculateTax(subtotal: number, state?: string): { amount: number
 }
 
 // Calculate shipping cost
-export function calculateShipping(subtotal: number, shippingOptionId: string, items: CartItem[]): number {
+export function calculateShipping(subtotal: number, shippingOptionId: string, _items: CartItem[]): number {
   // Free shipping over $100
   if (subtotal >= 100) {
     return 0;

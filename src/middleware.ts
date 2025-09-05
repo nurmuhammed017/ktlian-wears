@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { verifyToken } from '@/lib/auth/jwt';
 
 /**
  * Middleware to protect admin routes
@@ -31,30 +30,3 @@ export const config = {
   ],
 };
 
-/**
- * Helper function to get user ID from JWT token in API routes
- */
-export function getUserFromToken(request: NextRequest): {
-  success: boolean;
-  userId?: string;
-  error?: string;
-} {
-  try {
-    const token = request.cookies.get('auth_token')?.value;
-
-    if (!token) {
-      return { success: false, error: 'No authentication token' };
-    }
-
-    const payload = verifyToken(token);
-    if (!payload || typeof payload.userId !== 'string') {
-      return { success: false, error: 'Invalid authentication token' };
-    }
-
-    return { success: true, userId: payload.userId };
-
-  } catch (error) {
-    console.error('Error getting user from token:', error);
-    return { success: false, error: 'Authentication error' };
-  }
-}

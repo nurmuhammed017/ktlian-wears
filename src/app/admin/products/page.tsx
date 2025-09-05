@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useProducts } from '@/hooks/useProducts';
 import { useToast } from '@/contexts/ToastContext';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { 
   ProductsTable, 
   ProductsStats, 
@@ -187,7 +186,7 @@ export default function AdminProductsPage() {
         if (response.status === 409) {
           throw new Error('A product with this slug already exists. Please choose a different name.');
         } else if (response.status === 400) {
-          const validationErrors = data.details?.map((err: any) => err.message).join(', ') || 'Invalid product data';
+          const validationErrors = data.details?.map((err: { message: string }) => err.message).join(', ') || 'Invalid product data';
           throw new Error(`Validation failed: ${validationErrors}`);
         } else {
           throw new Error(data.error || `Server error (${response.status}): Failed to create product`);
@@ -232,7 +231,7 @@ export default function AdminProductsPage() {
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Products</h1>
             <p className="mt-1 text-sm text-gray-600">
-              Manage your store's product inventory
+              Manage your store&apos;s product inventory
             </p>
           </div>
           <div className="flex items-center space-x-3">

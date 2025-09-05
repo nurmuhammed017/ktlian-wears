@@ -198,7 +198,7 @@ export interface ProductFormData {
   category: string;
   slug: string;
   inStock: boolean;
-  variants?: ProductVariant[];
+  variants?: import('@/lib/db/schema').ProductVariant[];
   tags: string[];
   rating?: number;
   reviewCount?: number;

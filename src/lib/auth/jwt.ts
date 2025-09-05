@@ -1,8 +1,8 @@
 import jwt, { SignOptions } from 'jsonwebtoken';
+import type { NextRequest } from 'next/server';
 
 // JWT Configuration
 const JWT_SECRET = process.env.JWT_SECRET || 'default-secret-key-change-in-production';
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
 // Interface for JWT payload
 export interface JWTPayload {
@@ -87,7 +87,7 @@ export function decodeToken(token: string): JWTPayload | null {
  * @param token - The JWT token to check
  * @returns boolean - True if token is expired, false otherwise
  */
-export function isTokenExpired(token: string): boolean {
+export function isTokenExpired(_token: string): boolean {
   // Temporarily disabled for deployment - always return false
   return false;
   
@@ -119,7 +119,7 @@ export function getTokenExpiration(token: string): Date | null {
     }
     
     return new Date(decoded.exp * 1000);
-  } catch (error) {
+  } catch (_error) {
     return null;
   }
 }
@@ -173,5 +173,33 @@ export function verifyRefreshToken(token: string): JWTPayload {
       console.error('Error verifying refresh token:', error);
       throw new Error('Refresh token verification failed');
     }
+  }
+}
+
+/**
+ * Helper function to get user ID from JWT token in API routes
+ */
+export function getUserFromToken(request: NextRequest): {
+  success: boolean;
+  userId?: string;
+  error?: string;
+} {
+  try {
+    const token = request.cookies.get('auth_token')?.value;
+
+    if (!token) {
+      return { success: false, error: 'No authentication token' };
+    }
+
+    const payload = verifyToken(token);
+    if (!payload || typeof payload.userId !== 'string') {
+      return { success: false, error: 'Invalid authentication token' };
+    }
+
+    return { success: true, userId: payload.userId };
+
+  } catch (error) {
+    console.error('Error getting user from token:', error);
+    return { success: false, error: 'Authentication error' };
   }
 }

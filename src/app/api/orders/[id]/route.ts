@@ -19,7 +19,7 @@ export async function GET(
 ) {
   try {
     // Get authenticated user
-    const token = getSessionToken();
+    const token = await getSessionToken();
     if (!token) {
       return NextResponse.json(
         { error: 'Unauthorized' },
@@ -74,7 +74,7 @@ export async function PATCH(
 ) {
   try {
     // Get authenticated user
-    const token = getSessionToken();
+    const token = await getSessionToken();
     if (!token) {
       return NextResponse.json(
         { error: 'Unauthorized' },
@@ -145,7 +145,7 @@ export async function DELETE(
 ) {
   try {
     // Get authenticated user
-    const token = getSessionToken();
+    const token = await getSessionToken();
     if (!token) {
       return NextResponse.json(
         { error: 'Unauthorized' },

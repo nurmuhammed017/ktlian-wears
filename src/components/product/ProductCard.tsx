@@ -16,7 +16,7 @@ interface ProductCardProps {
   isSoldOut?: boolean;
 }
 
-export default function ProductCard({ id, name, price, image, category, slug, hasStickerBonus, isSoldOut }: ProductCardProps) {
+export default function ProductCard({ name, price, image, category, slug, hasStickerBonus, isSoldOut }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
 
   // Convert to Product type for cart integration - Temporarily commented out

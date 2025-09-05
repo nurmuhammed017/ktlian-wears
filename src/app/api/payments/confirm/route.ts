@@ -3,8 +3,7 @@ import { z } from 'zod';
 import { getSessionWithUser, getSessionToken } from '@/lib/auth/session';
 import { 
   confirmPaymentIntent,
-  getPaymentIntent,
-  getPaymentStatus
+  getPaymentIntent
 } from '@/lib/payments/stripe';
 import { 
   getOrderByPaymentProviderId,
@@ -22,7 +21,7 @@ const confirmPaymentSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     // Get authenticated user
-    const token = getSessionToken();
+    const token = await getSessionToken();
     if (!token) {
       return NextResponse.json(
         { error: 'Unauthorized' },
@@ -119,7 +118,7 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     // Get authenticated user
-    const token = getSessionToken();
+    const token = await getSessionToken();
     if (!token) {
       return NextResponse.json(
         { error: 'Unauthorized' },

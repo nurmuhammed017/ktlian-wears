@@ -63,8 +63,8 @@ export default function AdvancedFilters({ products, onFilterChange, loading }: A
         start: localFilters.dateStart || undefined,
         end: localFilters.dateEnd || undefined
       } : undefined,
-      sortBy: localFilters.sortBy as any,
-      sortOrder: localFilters.sortOrder as any
+      sortBy: localFilters.sortBy as 'name' | 'price' | 'rating' | 'createdAt',
+      sortOrder: localFilters.sortOrder as 'asc' | 'desc'
     };
 
     onFilterChange(convertedFilters);
@@ -432,7 +432,7 @@ export default function AdvancedFilters({ products, onFilterChange, loading }: A
             <span className="text-sm font-medium text-purple-800">Active filters:</span>
             {localFilters.search && (
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-                Search: "{localFilters.search}"
+                Search: &quot;{localFilters.search}&quot;
                 <button
                   onClick={() => setLocalFilters(prev => ({ ...prev, search: '' }))}
                   className="ml-1 inline-flex items-center justify-center h-4 w-4 rounded-full text-purple-400 hover:text-purple-600"

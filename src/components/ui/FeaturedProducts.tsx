@@ -1,11 +1,23 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import ProductCard from '../product/ProductCard';
 import { useProducts } from '@/hooks/useProducts';
 
+interface FeaturedProduct {
+  id: string;
+  name: string;
+  price: number;
+  image: string;
+  category: string;
+  slug: string;
+  hasStickerBonus: boolean;
+  isSoldOut: boolean;
+}
+
 export default function FeaturedProducts() {
-  const [featuredProducts, setFeaturedProducts] = useState<any[]>([]);
+  const [featuredProducts, setFeaturedProducts] = useState<FeaturedProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -139,23 +151,23 @@ export default function FeaturedProducts() {
             </div>
 
             <div className="text-center mt-12">
-              <a
+              <Link
                 href="/products"
                 className="inline-flex items-center justify-center px-8 py-2 border border-transparent text-base font-medium rounded-md text-white bg-gray-900 hover:bg-gray-800 transition-colors duration-200"
               >
                 View All Products
-              </a>
+              </Link>
             </div>
           </>
         ) : (
           <div className="text-center py-12">
             <p className="text-gray-500 text-lg">No featured products available at the moment.</p>
-            <a
+            <Link
               href="/products"
               className="mt-4 inline-flex items-center justify-center px-8 py-2 border border-transparent text-base font-medium rounded-md text-white bg-gray-900 hover:bg-gray-800 transition-colors duration-200"
             >
               Browse All Products
-            </a>
+            </Link>
           </div>
         )}
       </div>

@@ -46,7 +46,7 @@ const createOrderSchema = z.object({
 export async function GET(request: NextRequest) {
   try {
     // Get authenticated user
-    const token = getSessionToken();
+    const token = await getSessionToken();
     if (!token) {
       return NextResponse.json(
         { error: 'Unauthorized' },
@@ -94,7 +94,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     // Get authenticated user
-    const token = getSessionToken();
+    const token = await getSessionToken();
     if (!token) {
       return NextResponse.json(
         { error: 'Unauthorized' },

@@ -6,7 +6,9 @@ import { useRouter } from 'next/navigation';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
-interface AdminHeaderProps {}
+interface AdminHeaderProps {
+  className?: string;
+}
 
 export default function AdminHeader({}: AdminHeaderProps) {
   const { user, logout } = useAuth();

@@ -22,7 +22,7 @@ const createPaymentIntentSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     // Get authenticated user
-    const token = getSessionToken();
+    const token = await getSessionToken();
     if (!token) {
       return NextResponse.json(
         { error: 'Unauthorized' },

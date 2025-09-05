@@ -111,7 +111,8 @@ export async function GET(request: NextRequest) {
     });
 
     // Calculate pagination info
-    const totalPages = Math.ceil(filteredProducts.length / limit);
+    totalCount = filteredProducts.length;
+    const totalPages = Math.ceil(totalCount / limit);
     const hasNextPage = page < totalPages;
     const hasPreviousPage = page > 1;
 

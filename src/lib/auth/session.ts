@@ -5,7 +5,6 @@ import { cookies } from 'next/headers';
 
 // Session configuration
 const SESSION_COOKIE_NAME = 'auth-session';
-const SESSION_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
 
 /**
  * Create a new session for a user using JWT only
@@ -56,7 +55,7 @@ export async function validateSession(token: string): Promise<{ user: User } | n
  * @param token - The session token to invalidate (not used in JWT-only approach)
  * @returns Promise<boolean> - Always returns true
  */
-export async function invalidateSession(token: string): Promise<boolean> {
+export async function invalidateSession(_token: string): Promise<boolean> {
   try {
     // In JWT-only approach, we just clear the cookie
     // The token itself remains valid until expiration
@@ -73,7 +72,7 @@ export async function invalidateSession(token: string): Promise<boolean> {
  * @param userId - The user ID to invalidate sessions for
  * @returns Promise<boolean> - Always returns true
  */
-export async function invalidateUserSessions(userId: string): Promise<boolean> {
+export async function invalidateUserSessions(_userId: string): Promise<boolean> {
   try {
     // In JWT-only approach, we can't invalidate all sessions
     // They will expire naturally based on JWT expiration

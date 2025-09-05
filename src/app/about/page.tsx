@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function AboutPage() {
   return (
@@ -193,12 +194,12 @@ export default function AboutPage() {
           <p className="text-xl mb-8 text-purple-100">
             Be part of our journey and discover your unique style with Ktlian Wears.
           </p>
-          <a
+          <Link
             href="/products"
             className="inline-flex items-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-purple-600 bg-white hover:bg-gray-50 transition-colors"
           >
             Start Shopping
-          </a>
+          </Link>
         </div>
       </div>
     </div>
