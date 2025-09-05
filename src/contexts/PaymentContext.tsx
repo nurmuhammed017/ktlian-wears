@@ -2,11 +2,13 @@
 
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import { loadStripe } from '@stripe/stripe-js';
-import type { Stripe, PaymentIntent } from '@stripe/stripe-js';
+import type { Stripe, PaymentIntent, StripeElements } from '@stripe/stripe-js';
+import { createElementsConfig } from '@/lib/payments/stripe';
 
 // Types
 interface PaymentState {
   stripe: Stripe | null;
+  elements: StripeElements | null;
   paymentIntent: PaymentIntent | null;
   isLoading: boolean;
   error: string | null;
@@ -19,6 +21,7 @@ type PaymentAction =
   | { type: 'SET_LOADING'; payload: boolean }
   | { type: 'SET_ERROR'; payload: string | null }
   | { type: 'SET_STRIPE'; payload: Stripe | null }
+  | { type: 'SET_ELEMENTS'; payload: StripeElements | null }
   | { type: 'SET_PAYMENT_INTENT'; payload: PaymentIntent | null }
   | { type: 'SET_CLIENT_SECRET'; payload: string | null }
   | { type: 'SET_ORDER_ID'; payload: string | null }
@@ -28,6 +31,7 @@ type PaymentAction =
 // Initial state
 const initialState: PaymentState = {
   stripe: null,
+  elements: null,
   paymentIntent: null,
   isLoading: false,
   error: null,
@@ -45,6 +49,8 @@ function paymentReducer(state: PaymentState, action: PaymentAction): PaymentStat
       return { ...state, error: action.payload };
     case 'SET_STRIPE':
       return { ...state, stripe: action.payload };
+    case 'SET_ELEMENTS':
+      return { ...state, elements: action.payload };
     case 'SET_PAYMENT_INTENT':
       return { ...state, paymentIntent: action.payload };
     case 'SET_CLIENT_SECRET':
@@ -57,6 +63,7 @@ function paymentReducer(state: PaymentState, action: PaymentAction): PaymentStat
       return {
         ...initialState,
         stripe: state.stripe, // Keep Stripe instance
+        elements: state.elements, // Keep Elements instance
       };
     default:
       return state;
@@ -67,8 +74,8 @@ function paymentReducer(state: PaymentState, action: PaymentAction): PaymentStat
 interface PaymentContextType {
   state: PaymentState;
   initializeStripe: () => Promise<void>;
-  createPaymentIntent: (orderId: string, amount: number, currency?: string) => Promise<void>;
-  confirmPayment: (paymentMethodId?: string) => Promise<void>;
+  createPaymentIntent: (orderId: string, amount: number) => Promise<void>;
+  confirmPayment: () => Promise<void>;
   resetPayment: () => void;
   setError: (error: string | null) => void;
 }
@@ -105,7 +112,7 @@ export function PaymentProvider({ children }: { children: React.ReactNode }) {
   };
 
   // Create payment intent
-  const createPaymentIntent = async (orderId: string, amount: number, /* currency: string = 'usd' */) => {
+  const createPaymentIntent = async (orderId: string, _amount: number) => {
     try {
       dispatch({ type: 'SET_LOADING', payload: true });
       dispatch({ type: 'SET_ERROR', payload: null });
@@ -118,7 +125,6 @@ export function PaymentProvider({ children }: { children: React.ReactNode }) {
         },
         body: JSON.stringify({
           orderId,
-          amount,
           paymentMethodType: 'card',
           savePaymentMethod: false,
         }),
@@ -134,6 +140,12 @@ export function PaymentProvider({ children }: { children: React.ReactNode }) {
       dispatch({ type: 'SET_CLIENT_SECRET', payload: data.data.clientSecret });
       dispatch({ type: 'SET_ORDER_ID', payload: orderId });
       
+      // Initialize Elements after getting client secret
+      if (state.stripe && data.data.clientSecret) {
+        const elements = state.stripe.elements(createElementsConfig(data.data.clientSecret));
+        dispatch({ type: 'SET_ELEMENTS', payload: elements });
+      }
+      
     } catch (error) {
       console.error('Error creating payment intent:', error);
       dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Payment failed' });
@@ -144,8 +156,8 @@ export function PaymentProvider({ children }: { children: React.ReactNode }) {
   };
 
   // Confirm payment
-  const confirmPayment = async (paymentMethodId?: string) => {
-    if (!state.clientSecret || !state.stripe) {
+  const confirmPayment = async () => {
+    if (!state.clientSecret || !state.stripe || !state.elements) {
       dispatch({ type: 'SET_ERROR', payload: 'Payment not initialized' });
       return;
     }
@@ -155,12 +167,13 @@ export function PaymentProvider({ children }: { children: React.ReactNode }) {
       dispatch({ type: 'SET_ERROR', payload: null });
       dispatch({ type: 'SET_PAYMENT_STATUS', payload: 'processing' });
 
-      const { error, paymentIntent } = await state.stripe.confirmCardPayment(
-        state.clientSecret,
-        {
-          payment_method: paymentMethodId,
-        }
-      );
+      const { error, paymentIntent } = await state.stripe.confirmPayment({
+        elements: state.elements,
+        confirmParams: {
+          return_url: `${window.location.origin}/checkout/success`,
+        },
+        redirect: 'if_required',
+      });
 
       if (error) {
         throw new Error(error.message || 'Payment confirmation failed');

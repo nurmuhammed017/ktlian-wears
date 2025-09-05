@@ -3,7 +3,7 @@ import { loadStripe } from '@stripe/stripe-js';
 
 // Initialize Stripe server-side
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-07-30.basil',
+  apiVersion: '2025-08-27.basil',
 });
 
 // Initialize Stripe client-side
@@ -279,4 +279,23 @@ export function getPaymentStatus(paymentIntent: Stripe.PaymentIntent): string {
     default:
       return 'pending';
   }
+}
+
+// Create Elements configuration
+export function createElementsConfig(clientSecret: string) {
+  return {
+    clientSecret,
+    appearance: {
+      theme: 'stripe' as const,
+      variables: {
+        colorPrimary: '#7c3aed',
+        colorBackground: '#ffffff',
+        colorText: '#1f2937',
+        colorDanger: '#ef4444',
+        fontFamily: 'system-ui, sans-serif',
+        spacingUnit: '4px',
+        borderRadius: '8px',
+      },
+    },
+  };
 }

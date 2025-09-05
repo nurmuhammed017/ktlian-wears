@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { CheckoutFormData } from '@/lib/validation/checkout';
+import { usePayment } from '@/contexts/PaymentContext';
 import CheckoutStep from './CheckoutStep';
 import BillingStep from './BillingStep';
 import ShippingStep from './ShippingStep';
@@ -41,6 +42,7 @@ const steps = [
 export default function CheckoutForm({ form, onSubmit, isLoading }: CheckoutFormProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const { confirmPayment } = usePayment();
 
   const { handleSubmit, trigger, watch } = form;
   const useSameAddressForShipping = watch('useSameAddressForShipping');
@@ -117,7 +119,21 @@ export default function CheckoutForm({ form, onSubmit, isLoading }: CheckoutForm
     // Validate all steps before submission
     const isValid = await trigger();
     if (isValid) {
-      await onSubmit(data);
+      // If we're on the payment step, confirm payment first
+      if (currentStep === 2) {
+        try {
+          await confirmPayment();
+          // Payment successful, proceed with order creation
+          await onSubmit(data);
+        } catch (error) {
+          console.error('Payment failed:', error);
+          // Payment failed, don't proceed with order creation
+          return;
+        }
+      } else {
+        // For other steps, just proceed normally
+        await onSubmit(data);
+      }
     }
   };
 
